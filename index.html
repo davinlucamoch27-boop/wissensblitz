@@ -170,6 +170,8 @@ input[type=text]:focus{border-color:var(--sun)}
       <h2>Neues Spiel</h2>
       <label>Thema</label>
       <div class="chips" id="cats"></div>
+      <label>Schwierigkeit</label>
+      <div class="chips" id="difs"></div>
       <label>Spielmodus</label>
       <div class="chips" id="modes"></div>
       <p class="note" id="mode-note" style="margin-top:8px"></p>
@@ -247,7 +249,8 @@ input[type=text]:focus{border-color:var(--sun)}
 <script>
 {
 /* ---------- Data ---------- */
-const CATS={mix:"Gemischt",flag:"Flaggen",geo:"Geografie",wiss:"Wissenschaft",gesch:"Geschichte",kult:"Kultur & Sport"};
+const CATS={mix:"Gemischt",flag:"Flaggen",geo:"Geografie",wiss:"Wissenschaft",gesch:"Geschichte",kult:"Kultur & Sport",auto:"Automarken"};
+const DIFS={0:"Alle Stufen",1:"Leicht",2:"Mittel",3:"Schwer",4:"Sehr schwer"};
 // [ISO, Name, Hauptstadt (null = umstritten/mehrdeutig), Kontinent]
 const C=[
 ["DE","Deutschland","Berlin","eu"],["AT","Österreich","Wien","eu"],["CH","Schweiz","Bern","eu"],["FR","Frankreich","Paris","eu"],["IT","Italien","Rom","eu"],["ES","Spanien","Madrid","eu"],["PT","Portugal","Lissabon","eu"],["NL","Niederlande","Amsterdam","eu"],["BE","Belgien","Brüssel","eu"],["LU","Luxemburg","Luxemburg","eu"],["GB","Vereinigtes Königreich","London","eu"],["IE","Irland","Dublin","eu"],["DK","Dänemark","Kopenhagen","eu"],["NO","Norwegen","Oslo","eu"],["SE","Schweden","Stockholm","eu"],["FI","Finnland","Helsinki","eu"],["IS","Island","Reykjavík","eu"],["PL","Polen","Warschau","eu"],["CZ","Tschechien","Prag","eu"],["SK","Slowakei","Bratislava","eu"],["HU","Ungarn","Budapest","eu"],["RO","Rumänien","Bukarest","eu"],["BG","Bulgarien","Sofia","eu"],["GR","Griechenland","Athen","eu"],["HR","Kroatien","Zagreb","eu"],["SI","Slowenien","Ljubljana","eu"],["RS","Serbien","Belgrad","eu"],["UA","Ukraine","Kiew","eu"],["EE","Estland","Tallinn","eu"],["LV","Lettland","Riga","eu"],["LT","Litauen","Vilnius","eu"],["AL","Albanien","Tirana","eu"],["MT","Malta","Valletta","eu"],["CY","Zypern","Nikosia","eu"],["BA","Bosnien und Herzegowina","Sarajevo","eu"],["MK","Nordmazedonien","Skopje","eu"],["ME","Montenegro","Podgorica","eu"],["MD","Moldau","Chișinău","eu"],["BY","Belarus","Minsk","eu"],["MC","Monaco",null,"eu"],["LI","Liechtenstein","Vaduz","eu"],["TR","Türkei","Ankara","as"],
@@ -441,18 +444,94 @@ function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1
 const rng=mulberry(20261213);
 const pick=(arr,n,r)=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
 const flagOf=c=>String.fromCodePoint(...[...c].map(ch=>127397+ch.charCodeAt(0)));
+const TIER={};"DE AT CH FR IT ES PT NL GB US CA MX BR AR JP CN KR IN AU TR GR SE NO DK".split(" ").forEach(c=>TIER[c]=1);"BE IE FI PL CZ HU HR UA IS EG MA ZA KE NG TH VN ID PH SA AE IL NZ CU JM CL CO PE".split(" ").forEach(c=>TIER[c]=2);"SK RO BG SI RS EE LV LT AL MT CY BA LI MC PK BD MY SG IR IQ JO LB SY AF MN KZ NP LK QA DZ TN GH ET SN UG CD VE EC BO UY PY PA CR KP".split(" ").forEach(c=>TIER[c]=3);"MK ME MD BY CM AO MG CI ML SD LY ZW RW NA BW GT DO HT FJ PG".split(" ").forEach(c=>TIER[c]=4);
+const AUTO=[
+[1,"Aus welchem Land kommt BMW?","Deutschland","Italien","Japan","USA"],
+[1,"Aus welchem Land kommt Ferrari?","Italien","Deutschland","Frankreich","Spanien"],
+[1,"Aus welchem Land kommt Toyota?","Japan","Südkorea","China","USA"],
+[1,"Aus welchem Land kommt Ford?","USA","Deutschland","Großbritannien","Kanada"],
+[1,"Aus welchem Land kommt Tesla?","USA","Deutschland","Schweden","Japan"],
+[1,"Aus welchem Land kommt Renault?","Frankreich","Italien","Spanien","Belgien"],
+[1,"Aus welchem Land kommt Fiat?","Italien","Spanien","Frankreich","Portugal"],
+[1,"Welche Marke baut den Golf?","Volkswagen","Opel","Ford","Audi"],
+[1,"Welche Marke baut den Käfer?","Volkswagen","Opel","Porsche","Fiat"],
+[1,"Welche Marke baut den Corsa?","Opel","Ford","Seat","Peugeot"],
+[1,"Welche Marke baut den 911?","Porsche","BMW","Audi","Ferrari"],
+[1,"Welche Marke hat vier Ringe im Logo?","Audi","BMW","Opel","Mercedes-Benz"],
+[1,"Welche Marke hat einen Stern im Logo?","Mercedes-Benz","Audi","Opel","Volkswagen"],
+[1,"Welche Marke hat ein springendes schwarzes Pferd im Logo?","Ferrari","Lamborghini","Bugatti","Maserati"],
+[1,"Welches Tier ist im Logo von Lamborghini?","Stier","Pferd","Löwe","Adler"],
+[1,"Welches Tier ist im Logo von Peugeot?","Löwe","Stier","Adler","Pferd"],
+[2,"Aus welchem Land kommt Škoda?","Tschechien","Polen","Slowakei","Ungarn"],
+[2,"Aus welchem Land kommt Volvo?","Schweden","Norwegen","Dänemark","Finnland"],
+[2,"Aus welchem Land kommt Seat?","Spanien","Italien","Portugal","Mexiko"],
+[2,"Aus welchem Land kommt Hyundai?","Südkorea","Japan","China","Taiwan"],
+[2,"Aus welchem Land kommt Kia?","Südkorea","Japan","China","Vietnam"],
+[2,"Wofür steht BMW?","Bayerische Motoren Werke","Berliner Motoren Werke","Bayerische Maschinen Werke","Bremer Motoren Werke"],
+[2,"Welche Marke gehört zum Volkswagen-Konzern?","Audi","BMW","Opel","Ford"],
+[2,"Welche Marke baut das Model 3?","Tesla","Polestar","BMW","Nissan"],
+[2,"Welche Marke baut den Mustang?","Ford","Chevrolet","Dodge","Pontiac"],
+[2,"Welche Marke baut den Civic?","Honda","Toyota","Mazda","Nissan"],
+[2,"Welche Marke baut den Qashqai?","Nissan","Kia","Hyundai","Mazda"],
+[2,"Welche Marke baut den Clio?","Renault","Peugeot","Citroën","Fiat"],
+[2,"Welche Marke baut den Fiesta?","Ford","Opel","Seat","Fiat"],
+[2,"In welcher Stadt hat BMW seinen Hauptsitz?","München","Stuttgart","Ingolstadt","Wolfsburg"],
+[2,"In welcher Stadt hat Mercedes-Benz seinen Hauptsitz?","Stuttgart","München","Köln","Frankfurt am Main"],
+[2,"In welcher Stadt hat Volkswagen seinen Hauptsitz?","Wolfsburg","Hannover","Braunschweig","Zwickau"],
+[2,"In welcher Stadt hat Audi seinen Hauptsitz?","Ingolstadt","Neckarsulm","München","Wolfsburg"],
+[2,"Welche Marke hat einen Blitz im Logo?","Opel","Ford","Seat","Citroën"],
+[2,"Welche Marke hat einen Dreizack im Logo?","Maserati","Alfa Romeo","Lancia","Ferrari"],
+[2,"Aus welchem Land stammt die Marke Mini ursprünglich?","Großbritannien","Deutschland","Italien","Niederlande"],
+[3,"Zu welchem Hersteller gehört Rolls-Royce heute?","BMW","Volkswagen","Mercedes-Benz","Tata"],
+[3,"Zu welchem Konzern gehört Lamborghini?","Volkswagen","Stellantis","Ferrari","BMW"],
+[3,"Zu welchem Konzern gehört Bentley?","Volkswagen","BMW","Tata","Geely"],
+[3,"Zu welchem Konzern gehört Jaguar Land Rover?","Tata Motors","BMW","Geely","Ford"],
+[3,"Zu welchem Konzern gehört Volvo Cars?","Geely","Ford","SAIC","Tata Motors"],
+[3,"Welche Marke gehört NICHT zu Stellantis?","Renault","Peugeot","Fiat","Opel"],
+[3,"Zu welchem Hersteller gehört Dacia?","Renault","Volkswagen","Hyundai","Fiat"],
+[3,"Lexus ist die Luxusmarke von …","Toyota","Honda","Nissan","Mazda"],
+[3,"Infiniti ist die Luxusmarke von …","Nissan","Toyota","Hyundai","Mitsubishi"],
+[3,"Acura ist die Luxusmarke von …","Honda","Toyota","Mazda","Subaru"],
+[3,"Aus welcher Marke ist Cupra entstanden?","Seat","Škoda","Fiat","Citroën"],
+[3,"Welche Marke ist für den Wankelmotor bekannt?","Mazda","Subaru","Honda","Mitsubishi"],
+[3,"Welches Sternbild zeigt das Subaru-Logo?","Plejaden","Großer Wagen","Orion","Kassiopeia"],
+[3,"Aus welchem Land kommt BYD?","China","Südkorea","Japan","Taiwan"],
+[3,"Aus welchem Land kommt Koenigsegg?","Schweden","Norwegen","Dänemark","Niederlande"],
+[3,"Aus welchem Land kam Saab?","Schweden","Finnland","Norwegen","Dänemark"],
+[3,"Welche Marke baut den Countach?","Lamborghini","Ferrari","Maserati","Pagani"],
+[3,"Welche Marke baute den Prius, eines der ersten Serien-Hybridautos?","Toyota","Honda","Nissan","Hyundai"],
+[3,"Wofür steht GTI bei Volkswagen?","Gran Turismo Injection","Grand Touring International","Gran Turbo Italia","Grand Turbo Injection"],
+[3,"In welchem Land hat Bugatti seinen Sitz?","Frankreich","Italien","Deutschland","Schweiz"],
+[3,"Welches Auto entwickelte Ferdinand Porsche in den 1930er-Jahren?","VW Käfer","Mercedes SL","Opel Kadett","BMW Isetta"],
+[4,"Wofür steht FIAT?","Fabbrica Italiana Automobili Torino","Fabbrica Industriale Auto Torino","Federazione Italiana Automobili Torino","Fabbrica Italiana Auto Trasporti"],
+[4,"Wofür steht SEAT?","Sociedad Española de Automóviles de Turismo","Sociedad Europea de Autos y Turismos","Servicio Español de Automóviles y Transportes","Sociedad Española de Autos y Trenes"],
+[4,"Wofür steht ALFA bei Alfa Romeo?","Anonima Lombarda Fabbrica Automobili","Automobili Lombarda Fabbrica Italiana","Associazione Lombarda Fabbrica Auto","Anonima Lavorazione Ferro Automobili"],
+[4,"Wofür steht AMG?","Aufrecht, Melcher, Großaspach","Automobil Motoren Gesellschaft","Auto Manufaktur Germany","Aufrecht Motoren GmbH"],
+[4,"Aus welchem Land kommt die Marke Dacia?","Rumänien","Bulgarien","Ungarn","Serbien"],
+[4,"Aus welchem Land kommt die Marke Lada?","Russland","Rumänien","Ukraine","Polen"],
+[4,"Aus welchem Land kommt die Marke Tatra?","Tschechien","Slowakei","Polen","Ungarn"],
+[4,"Aus welchem Land kam die Marke Zastava?","Serbien","Kroatien","Bulgarien","Rumänien"],
+[4,"In welcher Stadt wurde der Trabant gebaut?","Zwickau","Eisenach","Dresden","Leipzig"],
+[4,"Wer gründete die Marke Lamborghini?","Ferruccio Lamborghini","Enzo Ferrari","Ettore Bugatti","Horacio Pagani"],
+[4,"Aus welchem Land kommt der Supersportwagen-Hersteller Pagani?","Italien","Spanien","Argentinien","Schweiz"],
+[4,"Aus welchem Land kommt der Elektroauto-Hersteller Rimac?","Kroatien","Slowenien","Serbien","Tschechien"],
+[4,"Aus welchem Land kommt die Marke Spyker?","Niederlande","Belgien","Schweden","Dänemark"],
+[4,"Wer gründete das Automobilunternehmen Toyota?","Kiichirō Toyoda","Sōichirō Honda","Yataro Iwasaki","Jujiro Matsuda"],
+[4,"Welche Marke hat einen geflügelten Pfeil im Logo?","Škoda","Citroën","Seat","Lancia"]
+];
 const BANK=[];
 for(const [iso,name,,cont] of C){
   const same=C.filter(x=>x[3]===cont&&x[0]!==iso).map(x=>x[1]);
   let w=pick(same,3,rng);if(w.length<3)w=w.concat(pick(C.filter(x=>x[0]!==iso&&!w.includes(x[1])).map(x=>x[1]),3-w.length,rng));
-  BANK.push({c:"flag",q:"Welches Land hat diese Flagge?",f:flagOf(iso),a:[name,...w]});
+  BANK.push({c:"flag",d:TIER[iso]||2,q:"Welches Land hat diese Flagge?",f:flagOf(iso),a:[name,...w]});
 }
 for(const [iso,name,cap,cont] of C){
   if(!cap||cap===name)continue;
   const same=C.filter(x=>x[3]===cont&&x[0]!==iso&&x[2]).map(x=>x[2]);
-  BANK.push({c:"geo",q:"Was ist die Hauptstadt von "+name+"?",f:flagOf(iso),a:[cap,...pick(same,3,rng)]});
+  BANK.push({c:"geo",d:TIER[iso]||2,q:"Was ist die Hauptstadt von "+name+"?",f:flagOf(iso),a:[cap,...pick(same,3,rng)]});
 }
-for(const [c,q,...a] of Q)BANK.push({c,q,a});
+for(const [c,q,...a] of Q)BANK.push({c,d:2,q,a});
+for(const [d,q,...a] of AUTO)BANK.push({c:"auto",d,q,a});
 
 /* ---------- Helpers ---------- */
 const $=id=>document.getElementById(id);
@@ -481,6 +560,8 @@ const tiles=["DE","BR","JP","CA","IT","KE","SE","MX","KR","GB","AR","AU"];
 $("tiles").innerHTML=tiles.map(c=>`<div class="t flag">${flagOf(c)}</div>`).join("");
 function chipRow(el,items,cur,onPick){el.innerHTML="";for(const [v,l] of items){const b=h("button","chip",l);b.type="button";b.setAttribute("aria-pressed",String(v===cur));b.onclick=()=>{[...el.children].forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");onPick(v)};el.append(b)}}
 chipRow($("cats"),Object.entries(CATS),S.cat,v=>{S.cat=v;store.set("wb-cat",v)});
+let difPref=DIFS[store.get("wb-dif")]?+store.get("wb-dif"):0;
+chipRow($("difs"),Object.entries(DIFS).map(([k,v])=>[+k,v]),difPref,v=>{difPref=v;store.set("wb-dif",String(v))});
 const MODES={classic:"Klassisch",buzz:"Wer zuerst klickt"};
 const MODE_NOTE={classic:"Beide antworten. Wer schneller richtig liegt, bekommt mehr Punkte.",buzz:"Wer zuerst die richtige Antwort klickt, holt die Punkte, der andere ist dann raus. Wer falsch klickt, ist für diese Frage raus und der andere darf weiter."};
 let gmPref=MODES[store.get("wb-gm")]?store.get("wb-gm"):"classic";
@@ -531,7 +612,7 @@ function sync(){onPeers(remote?[{presence:remote}]:[])}
 function pub(){
   if(!conn||!conn.open||S.mode==="solo")return;
   const base={v:1,code:S.code,name:S.me,round:S.round,ans:S.ans};
-  const p=S.mode==="host"?{...base,role:"h",cat:S.cat,n:S.n,qs:S.qs,idx:S.idx,phase:S.phase,gm:S.gm,aw:S.aw,lk:S.lk}:{...base,role:"g"};
+  const p=S.mode==="host"?{...base,role:"h",cat:S.cat,n:S.n,qs:S.qs,idx:S.idx,phase:S.phase,gm:S.gm,aw:S.aw,lk:S.lk,dif:S.dif}:{...base,role:"g"};
   try{conn.send(p)}catch(e){}
 }
 
@@ -545,7 +626,7 @@ $("create").onclick=async()=>{
   let ok=false;
   for(let t=0;t<4&&ok!==true;t++){
     S.code=Array.from({length:4},()=>L[Math.floor(Math.random()*L.length)]).join("");
-    Object.assign(S,{mode:"host",gm:gmPref,me:n,round:0,qs:[],idx:-1,phase:"lobby",ans:[],aw:[],lk:null,opp:null,oppPeer:null});
+    Object.assign(S,{mode:"host",gm:gmPref,dif:difPref,me:n,round:0,qs:[],idx:-1,phase:"lobby",ans:[],aw:[],lk:null,opp:null,oppPeer:null});
     ok=await openRoom(S.code);
   }
   $("create").disabled=false;$("create").textContent="Raum erstellen";
@@ -565,7 +646,7 @@ $("join").onclick=async()=>{
 };
 $("solo").onclick=()=>{
   const n=myName()||"Du";
-  Object.assign(S,{mode:"solo",gm:"classic",me:n,code:"",round:0,opp:null});
+  Object.assign(S,{mode:"solo",gm:"classic",dif:difPref,me:n,code:"",round:0,opp:null});
   startRound();
 };
 $("home-btn").onclick=leave;
@@ -607,7 +688,7 @@ function onPeers(list){
     if(round!==S.round){S.round=round;S.ans=[];S.shownKey="";S.lastRev="";pub()}
     S.opp={name:clean(pr.name)||"Gastgeber",ans:Array.isArray(pr.ans)?pr.ans:[]};
     S.cat=CATS[pr.cat]?pr.cat:"mix";S.n=+pr.n||10;
-    S.gm=pr.gm==="buzz"?"buzz":"classic";S.aw=Array.isArray(pr.aw)?pr.aw:[];
+    S.gm=pr.gm==="buzz"?"buzz":"classic";S.dif=DIFS[pr.dif]?+pr.dif:0;S.aw=Array.isArray(pr.aw)?pr.aw:[];
     S.lk=pr.lk&&typeof pr.lk==="object"&&(pr.lk.w==="h"||pr.lk.w==="g")?{i:+pr.lk.i,w:pr.lk.w,oi:+pr.lk.oi,ok:!!pr.lk.ok}:null;
     S.qs=Array.isArray(pr.qs)?pr.qs.filter(x=>Array.isArray(x)&&BANK[x[0]]&&/^[0-3]{4}$/.test(String(x[1]))):[];
     S.idx=+pr.idx;S.phase=["lobby","q","rev","end"].includes(pr.phase)?pr.phase:"lobby";
@@ -634,7 +715,7 @@ function renderLobby(){
   const act=$("lobby-actions");act.innerHTML="";
   if(host){
     const b=h("button","btn","Spiel starten");b.disabled=!S.opp;b.onclick=startRound;act.append(b);
-    const p=h("p","note",`${MODES[S.gm]} · ${CATS[S.cat]} · ${S.n} Fragen · 15 Sekunden pro Frage`);p.style.width="100%";act.append(p);
+    const p=h("p","note",`${MODES[S.gm]} · ${CATS[S.cat]} · ${DIFS[S.dif||0]} · ${S.n} Fragen · 15 Sekunden pro Frage`);p.style.width="100%";act.append(p);
   }
   const back=h("button","btn ghost","Verlassen");back.onclick=leave;act.append(back);
 }
@@ -643,11 +724,12 @@ function renderLobby(){
 function chooseQuestions(){
   const ids=BANK.map((q,i)=>i);
   const byCat={};for(const i of ids){(byCat[BANK[i].c]=byCat[BANK[i].c]||[]).push(i)}
-  const fresh=a=>{const f=a.filter(i=>!S.used.has(i));return shuffle(f.length>=S.n?f:a)};
+  const dist=i=>S.dif?Math.abs((BANK[i].d||2)-S.dif):0;
+  const fresh=a=>{const f=a.filter(i=>!S.used.has(i)&&dist(i)===0);const g=f.length>=S.n?f:a.filter(i=>!S.used.has(i));return shuffle(g.length>=S.n?g:a).sort((x,y)=>dist(x)-dist(y))};
   let out=[];
   if(S.cat==="mix"){
     const pools=Object.keys(CATS).filter(k=>k!=="mix").map(k=>fresh(byCat[k]||[]));
-    let k=0;while(out.length<S.n&&pools.some(p=>p.length)){const order=shuffle(pools);for(const p of order){if(p.length&&out.length<S.n)out.push(p.pop())}k++}
+    let k=0;while(out.length<S.n&&pools.some(p=>p.length)){const order=shuffle(pools);for(const p of order){if(p.length&&out.length<S.n)out.push(p.shift())}k++}
     out=shuffle(out);
   }else out=fresh(byCat[S.cat]||[]).slice(0,S.n);
   out.forEach(i=>S.used.add(i));
