@@ -111,6 +111,7 @@ input[type=text]:focus{border-color:var(--sun)}
 .answers.rev .ans{opacity:.32;filter:saturate(.4)}
 .answers.rev .ans.right{opacity:1;filter:none;outline:4px solid #fff;outline-offset:3px}
 .answers.rev .ans.wrong{opacity:.75}
+.ans.out{opacity:.35;filter:grayscale(.8)}
 .ans .tags{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .tag{font:900 12px Nunito,sans-serif;padding:4px 9px;border-radius:99px;background:var(--dark);color:#fff;white-space:nowrap}
 .tag.me{background:#fff;color:var(--dark);box-shadow:inset 0 0 0 2px var(--dark)}
@@ -169,6 +170,9 @@ input[type=text]:focus{border-color:var(--sun)}
       <h2>Neues Spiel</h2>
       <label>Thema</label>
       <div class="chips" id="cats"></div>
+      <label>Spielmodus</label>
+      <div class="chips" id="modes"></div>
+      <p class="note" id="mode-note" style="margin-top:8px"></p>
       <label>Anzahl Fragen</label>
       <div class="chips" id="counts"></div>
       <button class="btn wide" id="create">Raum erstellen</button>
@@ -468,7 +472,7 @@ $("snd").textContent=soundOn?"Ton an":"Ton aus";
 $("snd").onclick=()=>{soundOn=!soundOn;store.set("wb-sound",soundOn?"1":"0");$("snd").textContent=soundOn?"Ton an":"Ton aus";$("snd").setAttribute("aria-pressed",String(soundOn));if(soundOn)SFX.click()};
 
 /* ---------- State ---------- */
-const S={mode:null,code:"",cat:store.get("wb-cat")||"mix",n:+(store.get("wb-n")||10),round:0,qs:[],idx:-1,phase:"home",ans:[],opp:null,oppPeer:null,hostPeer:null,ch:null,myPeer:null,shownKey:"",qStart:0,raf:0,tmo:0,lastRev:"",used:new Set(),score:0};
+const S={gm:"classic",aw:[],lk:null,mode:null,code:"",cat:store.get("wb-cat")||"mix",n:+(store.get("wb-n")||10),round:0,qs:[],idx:-1,phase:"home",ans:[],opp:null,oppPeer:null,hostPeer:null,ch:null,myPeer:null,shownKey:"",qStart:0,raf:0,tmo:0,lastRev:"",used:new Set(),score:0};
 
 
 /* ---------- Home UI ---------- */
@@ -477,6 +481,11 @@ const tiles=["DE","BR","JP","CA","IT","KE","SE","MX","KR","GB","AR","AU"];
 $("tiles").innerHTML=tiles.map(c=>`<div class="t flag">${flagOf(c)}</div>`).join("");
 function chipRow(el,items,cur,onPick){el.innerHTML="";for(const [v,l] of items){const b=h("button","chip",l);b.type="button";b.setAttribute("aria-pressed",String(v===cur));b.onclick=()=>{[...el.children].forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");onPick(v)};el.append(b)}}
 chipRow($("cats"),Object.entries(CATS),S.cat,v=>{S.cat=v;store.set("wb-cat",v)});
+const MODES={classic:"Klassisch",buzz:"Wer zuerst klickt"};
+const MODE_NOTE={classic:"Beide antworten. Wer schneller richtig liegt, bekommt mehr Punkte.",buzz:"Wer zuerst die richtige Antwort klickt, holt die Punkte, der andere ist dann raus. Wer falsch klickt, ist für diese Frage raus und der andere darf weiter."};
+let gmPref=MODES[store.get("wb-gm")]?store.get("wb-gm"):"classic";
+$("mode-note").textContent=MODE_NOTE[gmPref];
+chipRow($("modes"),Object.entries(MODES),gmPref,v=>{gmPref=v;store.set("wb-gm",v);$("mode-note").textContent=MODE_NOTE[v]});
 chipRow($("counts"),[[10,"10"],[15,"15"],[20,"20"]],S.n,v=>{S.n=v;store.set("wb-n",String(v))});
 const m=(location.hash||"").match(/^#([A-Za-z]{4})$/);if(m)$("code").value=m[1].toUpperCase();
 $("code").addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4)});
@@ -522,7 +531,7 @@ function sync(){onPeers(remote?[{presence:remote}]:[])}
 function pub(){
   if(!conn||!conn.open||S.mode==="solo")return;
   const base={v:1,code:S.code,name:S.me,round:S.round,ans:S.ans};
-  const p=S.mode==="host"?{...base,role:"h",cat:S.cat,n:S.n,qs:S.qs,idx:S.idx,phase:S.phase}:{...base,role:"g"};
+  const p=S.mode==="host"?{...base,role:"h",cat:S.cat,n:S.n,qs:S.qs,idx:S.idx,phase:S.phase,gm:S.gm,aw:S.aw,lk:S.lk}:{...base,role:"g"};
   try{conn.send(p)}catch(e){}
 }
 
@@ -536,7 +545,7 @@ $("create").onclick=async()=>{
   let ok=false;
   for(let t=0;t<4&&ok!==true;t++){
     S.code=Array.from({length:4},()=>L[Math.floor(Math.random()*L.length)]).join("");
-    Object.assign(S,{mode:"host",me:n,round:0,qs:[],idx:-1,phase:"lobby",ans:[],opp:null,oppPeer:null});
+    Object.assign(S,{mode:"host",gm:gmPref,me:n,round:0,qs:[],idx:-1,phase:"lobby",ans:[],aw:[],lk:null,opp:null,oppPeer:null});
     ok=await openRoom(S.code);
   }
   $("create").disabled=false;$("create").textContent="Raum erstellen";
@@ -556,7 +565,7 @@ $("join").onclick=async()=>{
 };
 $("solo").onclick=()=>{
   const n=myName()||"Du";
-  Object.assign(S,{mode:"solo",me:n,code:"",round:0,opp:null});
+  Object.assign(S,{mode:"solo",gm:"classic",me:n,code:"",round:0,opp:null});
   startRound();
 };
 $("home-btn").onclick=leave;
@@ -598,6 +607,8 @@ function onPeers(list){
     if(round!==S.round){S.round=round;S.ans=[];S.shownKey="";S.lastRev="";pub()}
     S.opp={name:clean(pr.name)||"Gastgeber",ans:Array.isArray(pr.ans)?pr.ans:[]};
     S.cat=CATS[pr.cat]?pr.cat:"mix";S.n=+pr.n||10;
+    S.gm=pr.gm==="buzz"?"buzz":"classic";S.aw=Array.isArray(pr.aw)?pr.aw:[];
+    S.lk=pr.lk&&typeof pr.lk==="object"&&(pr.lk.w==="h"||pr.lk.w==="g")?{i:+pr.lk.i,w:pr.lk.w,oi:+pr.lk.oi,ok:!!pr.lk.ok}:null;
     S.qs=Array.isArray(pr.qs)?pr.qs.filter(x=>Array.isArray(x)&&BANK[x[0]]&&/^[0-3]{4}$/.test(String(x[1]))):[];
     S.idx=+pr.idx;S.phase=["lobby","q","rev","end"].includes(pr.phase)?pr.phase:"lobby";
     applyPhase();
@@ -614,7 +625,8 @@ function renderLobby(){
   $("bigcode").innerHTML="";for(const ch of S.code)$("bigcode").append(h("span",null,ch));
   const host=S.mode==="host";
   $("lobby-title").textContent=host?"Dein Raum ist bereit":(S.opp?"Du bist drin!":"Suche Raum …");
-  $("lobby-hint").textContent=host?"Klick auf „Einladung kopieren“ und schick sie deinem Freund. Der Link enthält den Code schon.":"Warte, bis "+(S.opp?S.opp.name:"der Gastgeber")+" das Spiel startet.";
+  if(!host&&S.opp){const pn=h("p","note",`${MODES[S.gm]}-Modus: ${MODE_NOTE[S.gm]}`);}
+  $("lobby-hint").textContent=host?"Klick auf „Einladung kopieren“ und schick sie deinem Freund. Der Link enthält den Code schon.":"Warte, bis "+(S.opp?S.opp.name:"der Gastgeber")+" das Spiel startet."+(S.opp?" Modus: "+MODES[S.gm]+". "+MODE_NOTE[S.gm]:"");
   $("copy").style.display=host?"":"none";
   const pl=$("lobby-players");pl.innerHTML="";
   pl.append(slot(S.me,"Du"+(host?" · Gastgeber":""),"var(--p1)"));
@@ -622,7 +634,7 @@ function renderLobby(){
   const act=$("lobby-actions");act.innerHTML="";
   if(host){
     const b=h("button","btn","Spiel starten");b.disabled=!S.opp;b.onclick=startRound;act.append(b);
-    const p=h("p","note",`${CATS[S.cat]} · ${S.n} Fragen · 15 Sekunden pro Frage`);p.style.width="100%";act.append(p);
+    const p=h("p","note",`${MODES[S.gm]} · ${CATS[S.cat]} · ${S.n} Fragen · 15 Sekunden pro Frage`);p.style.width="100%";act.append(p);
   }
   const back=h("button","btn ghost","Verlassen");back.onclick=leave;act.append(back);
 }
@@ -642,7 +654,7 @@ function chooseQuestions(){
   return out.map(i=>[i,shuffle([0,1,2,3]).join("")]);
 }
 function startRound(){
-  S.round=(S.round||0)+1;S.qs=chooseQuestions();S.idx=0;S.phase="q";S.ans=[];S.shownKey="";S.lastRev="";
+  S.round=(S.round||0)+1;S.qs=chooseQuestions();S.idx=0;S.phase="q";S.ans=[];S.aw=[];S.lk=null;S.shownKey="";S.lastRev="";
   if(S.opp)S.opp={...S.opp,ans:[]};
   pub();applyPhase();
 }
@@ -659,16 +671,29 @@ function applyPhase(){
 }
 function hostCheck(){
   if(S.mode==="guest"||S.phase!=="q")return;
-  const i=S.idx;const mine=S.ans[i]!=null;const theirs=!S.opp||S.opp.gone||S.opp.ans[i]!=null;
+  const i=S.idx;
+  if(S.gm==="buzz"&&S.opp&&!S.opp.gone){
+    const hA=S.ans[i],gA=S.opp.ans[i],ok=x=>x&&x[0]>=0;
+    if(!S.lk||S.lk.i!==i){
+      if(ok(hA))S.lk={i,w:"h",oi:hA[0],ok:hA[0]===0};else if(ok(gA))S.lk={i,w:"g",oi:gA[0],ok:gA[0]===0};else return;
+      pub();renderScores();
+    }
+    const first=S.lk.w==="h"?hA:gA,second=S.lk.w==="h"?gA:hA;
+    if(S.lk.ok){S.aw[i]=S.lk.w==="h"?[first[1],0]:[0,first[1]];toReveal();return}
+    if(second!=null){const p=second[0]===0?second[1]:0;S.aw[i]=S.lk.w==="h"?[0,p]:[p,0];toReveal()}
+    return;
+  }
+  const mine=S.ans[i]!=null;const theirs=!S.opp||S.opp.gone||S.opp.ans[i]!=null;
   if(mine&&theirs)toReveal();
 }
 function toReveal(){
   if(S.phase!=="q")return;
   if(S.ans[S.idx]==null)S.ans[S.idx]=[-1,0];
+  if(S.gm==="buzz"&&S.aw[S.idx]==null){const a=S.ans[S.idx];S.aw[S.idx]=[(!S.opp||S.opp.gone)&&a[0]===0?a[1]:0,0]}
   S.phase="rev";pub();applyPhase();
   clearTimeout(S.tmo);
   S.tmo=setTimeout(()=>{
-    if(S.idx+1<S.qs.length){S.idx++;S.phase="q"}else S.phase="end";
+    if(S.idx+1<S.qs.length){S.idx++;S.phase="q";S.lk=null}else S.phase="end";
     pub();applyPhase();
   },REVEAL);
 }
@@ -713,7 +738,7 @@ function answer(oi,btn){
   const pts=oi===0?Math.round(1000-500*Math.min(ms,LIMIT)/LIMIT):0;
   S.ans[S.idx]=[oi,pts,ms];
   lockAnswers(oi);if(oi>=0)SFX.click();
-  $("status").textContent=oi<0?"Zeit abgelaufen!":(S.mode==="solo"?"":(S.opp&&S.opp.ans[S.idx]!=null?"":"Warte auf "+(S.opp?S.opp.name:"Mitspieler")+" …"));
+  $("status").textContent=oi<0?"Zeit abgelaufen!":(S.mode==="solo"||S.gm==="buzz"?"":(S.opp&&S.opp.ans[S.idx]!=null?"":"Warte auf "+(S.opp?S.opp.name:"Mitspieler")+" …"));
   pub();renderScores();hostCheck();
 }
 function reveal(){
@@ -727,27 +752,43 @@ function reveal(){
     if(oi===mine[0])tags.append(h("span","tag me","Du"));
     if(theirs&&oi===theirs[0])tags.append(h("span","tag",S.opp.name));
   }
-  const ok=mine[0]===0;
-  (ok?SFX.right:mine[0]<0?SFX.timeout:SFX.wrong)();
-  $("status").textContent=ok?`Richtig! +${mine[1]} Punkte in ${(mine[2]/1000).toFixed(1).replace(".",",")} s`:(mine[0]<0?"Keine Antwort. Richtig wäre: ":"Leider falsch. Richtig: ")+(ok?"":BANK[S.qs[S.idx][0]].a[0]);
-  gain("gain-me",mine[1]);if(theirs)gain("gain-op",theirs[1]);
+  const myP=pts("me",S.idx),opP=theirs?pts("op",S.idx):0,sol=BANK[S.qs[S.idx][0]].a[0];
+  const ok=myP>0;
+  (ok?SFX.right:opP>0?SFX.wrong:mine[0]<0?SFX.timeout:SFX.wrong)();
+  if(ok)$("status").textContent=`Richtig! +${myP} Punkte in ${(mine[2]/1000).toFixed(1).replace(".",",")} s`;
+  else if(S.gm==="buzz"&&opP>0)$("status").textContent=`${S.opp.name} war schneller: ${sol}`;
+  else $("status").textContent=(mine[0]<0?"Keine Antwort. Richtig wäre: ":"Leider falsch. Richtig: ")+sol;
+  gain("gain-me",myP);if(theirs)gain("gain-op",opP);
   renderScores();
 }
 function gain(id,p){const g=$(id);g.textContent=p>0?"+"+p:"+0";g.style.color=p>0?"var(--mint)":"#ffb4ab";g.classList.remove("go");void g.offsetWidth;g.classList.add("go")}
-const total=a=>(a||[]).reduce((s,x)=>s+(Array.isArray(x)?(+x[1]||0):0),0);
+function pts(who,i){
+  if(S.gm==="buzz"&&S.opp){const a=S.aw[i];if(!Array.isArray(a))return 0;const hostSide=(who==="me")===(S.mode==="host");return +a[hostSide?0:1]||0}
+  const x=who==="me"?S.ans[i]:(S.opp&&S.opp.ans[i]);return Array.isArray(x)?(+x[1]||0):0;
+}
+const sum=(who,n)=>{let t=0;for(let i=0;i<n;i++)t+=pts(who,i);return t};
+function buzzUI(){
+  if(S.gm!=="buzz"||!S.opp||S.phase!=="q")return;
+  const myW=S.mode==="host"?"h":"g",lk=S.lk&&S.lk.i===S.idx?S.lk:null,mine=S.ans[S.idx];
+  if(!lk){if(mine&&mine[0]>=0)$("status").textContent="Geklickt! Mal sehen …";return}
+  if(lk.w===myW){$("status").textContent=lk.ok?"Richtig!":"Falsch! Jetzt darf "+S.opp.name+" antworten.";return}
+  for(const b of $("answers").children){if(+b.dataset.oi===lk.oi&&!b.classList.contains("out")){b.classList.add("out");b.disabled=true;const t=b.querySelector(".tags");t.innerHTML="";t.append(h("span","tag",S.opp.name+" ✗"))}}
+  $("status").textContent=mine?"Warte auf die Auflösung …":S.opp.name+" lag falsch. Deine Chance!";
+}
 function renderScores(){
   const showOpp=!!S.opp;
   $("ps-op").style.visibility=showOpp?"visible":"hidden";
   $("nm-me").textContent=S.me;$("av-me").textContent=(S.me[0]||"?").toUpperCase();
   const rev=S.phase!=="q";
-  const myT=total(S.ans.slice(0,rev?S.idx+1:S.idx));
+  const myT=sum("me",rev?S.idx+1:S.idx);
   $("sc-me").textContent=myT;
   $("st-me").textContent=S.phase==="q"?(S.ans[S.idx]!=null?"hat geantwortet":"überlegt …"):"";
   if(showOpp){
     $("nm-op").textContent=S.opp.name;$("av-op").textContent=(S.opp.name[0]||"?").toUpperCase();
-    $("sc-op").textContent=total(S.opp.ans.slice(0,rev?S.idx+1:S.idx));
+    $("sc-op").textContent=sum("op",rev?S.idx+1:S.idx);
     $("st-op").textContent=S.opp.gone?"weg":S.phase==="q"?(S.opp.ans[S.idx]!=null?"hat geantwortet":"überlegt …"):"";
-    if(S.phase==="q"&&S.ans[S.idx]!=null&&S.ans[S.idx][0]>=0)$("status").textContent=S.opp.ans[S.idx]!=null?"":"Warte auf "+S.opp.name+" …";
+    if(S.gm!=="buzz"&&S.phase==="q"&&S.ans[S.idx]!=null&&S.ans[S.idx][0]>=0)$("status").textContent=S.opp.ans[S.idx]!=null?"":"Warte auf "+S.opp.name+" …";
+    buzzUI();
   }
 }
 function banner(t){$("g-banner").innerHTML="";$("g-banner").append(h("div","banner",t));if(S.phase==="lobby")$("lobby-err").textContent=t}
@@ -756,23 +797,23 @@ function banner(t){$("g-banner").innerHTML="";$("g-banner").append(h("div","bann
 function renderEnd(){
   cancelAnimationFrame(S.raf);clearTimeout(S.tmo);
   show("end");
-  const my=total(S.ans),op=S.opp?total(S.opp.ans):null;
-  const right=S.ans.filter(x=>x&&x[0]===0).length;
+  const N=S.qs.length,my=sum("me",N),op=S.opp?sum("op",N):null;
+  const right=S.qs.filter((x,i)=>pts("me",i)>0).length;
   if(op==null||my>=op)SFX.win();else SFX.wrong();
   if(op==null){$("end-title").textContent=my+" Punkte";$("end-sub").textContent=`${right} von ${S.qs.length} richtig. Hol dir einen Freund dazu und spiel online gegeneinander!`}
   else if(my===op){$("end-title").textContent="Unentschieden!";$("end-sub").textContent="Ihr seid exakt gleich gut. Revanche?"}
   else{$("end-title").textContent=my>op?"Du gewinnst!":S.opp.name+" gewinnt!";$("end-sub").textContent=`${Math.abs(my-op)} Punkte Unterschied`}
   const pod=$("podium");pod.innerHTML="";pod.style.gridTemplateColumns=op==null?"minmax(0,320px)":"";pod.style.justifyContent="center";
-  const card=(n,s,r,win)=>{const d=h("div","pod"+(win?" win":""));d.append(h("div","nm",n),h("div","sc",String(s)),h("small",null,r+" von "+S.qs.length+" richtig"));return d};
+  const card=(n,s,r,win)=>{const d=h("div","pod"+(win?" win":""));d.append(h("div","nm",n),h("div","sc",String(s)),h("small",null,r+(S.gm==="buzz"&&S.opp?" von "+S.qs.length+" gewonnen":" von "+S.qs.length+" richtig")));return d};
   pod.append(card(S.me+" (Du)",my,right,op==null||my>=op));
-  if(op!=null)pod.append(card(S.opp.name,op,S.opp.ans.filter(x=>x&&x[0]===0).length,op>=my));
+  if(op!=null)pod.append(card(S.opp.name,op,S.qs.filter((x,i)=>pts("op",i)>0).length,op>=my));
   const rc=$("recap");rc.innerHTML="";
   const hd=h("div","rq h");hd.append(h("span",null,"Frage"),h("span","p","Du"),h("span","p",op!=null?S.opp.name:""));rc.append(hd);
   S.qs.forEach(([qi],i)=>{
     const r=h("div","rq");const q=BANK[qi];
     r.append(h("span","qt",(q.c==="flag"?"Flagge: ":"")+(q.c==="flag"?q.a[0]:q.q)));
-    const a=S.ans[i]||[-1,0],b=S.opp?(S.opp.ans[i]||[-1,0]):null;
-    r.append(h("span","p"+(a[1]?"":" z"),a[1]?"+"+a[1]:"0"),h("span","p"+(b&&!b[1]?" z":""),b?(b[1]?"+"+b[1]:"0"):""));
+    const a=pts("me",i),b=S.opp?pts("op",i):null;
+    r.append(h("span","p"+(a?"":" z"),a?"+"+a:"0"),h("span","p"+(b===0?" z":""),b==null?"":(b?"+"+b:"0")));
     rc.append(r);
   });
   const act=$("end-actions");act.innerHTML="";
