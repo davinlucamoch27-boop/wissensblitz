@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wissensblitz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Flags";src:url(https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1.8/dist/TwemojiCountryFlags.woff2) format("woff2");unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E0063,U+E0065,U+E0067,U+E006C,U+E006E,U+E0073-E0074,U+E0077,U+E007F;font-display:swap}
+:root{color-scheme:dark;--bg:#073634;--bg2:#0b4744;--card:#0f5551;--line:#1d6b66;--ink:#f3fbf8;--mute:#a9d3cc;--sun:#ffcf33;--coral:#ff6b5b;--sky:#4cb8ff;--mint:#3ddc97;--dark:#0d1f1e;--p1:#ffcf33;--p2:#ff8fd0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#0f5a55 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.flag{font-family:"Flags","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 18px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 14px}
+.logo{display:flex;align-items:center;gap:10px;font:800 24px/1 "Baloo 2",sans-serif;letter-spacing:.2px;background:none;border:0;padding:4px}
+.logo svg{width:34px;height:34px}
+.conn{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;background:#6c8f8b;display:inline-block}
+.dot.on{background:var(--mint);box-shadow:0 0 0 4px #3ddc9733}
+.screen{display:none}.screen.on{display:block}
+
+/* Home */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:34px;align-items:center;padding:10px 0 26px}
+.hero h1{font-size:clamp(44px,7vw,76px);font-weight:800}
+.hero h1 span{color:var(--sun)}
+.lead{font-size:18px;color:var(--mute);max-width:34em;margin:14px 0 22px}
+.stage{position:relative;aspect-ratio:1/0.82;border-radius:28px;background:linear-gradient(160deg,#127069,#0a4643);box-shadow:inset 0 0 0 2px #ffffff14,0 30px 60px -30px #000a;overflow:hidden}
+.stage .tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4%;padding:7%;transform:rotate(-8deg) scale(1.12)}
+.stage .t{display:grid;place-items:center;border-radius:18px;background:#ffffff12;font-size:clamp(34px,6vw,62px);animation:bob 5s ease-in-out infinite}
+.stage .t:nth-child(3n){animation-delay:-1.7s}.stage .t:nth-child(4n){animation-delay:-3.1s}
+.stage .q{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--sun);color:var(--dark);font:800 clamp(18px,2.6vw,26px)/1.1 "Baloo 2",sans-serif;padding:18px 24px;border-radius:20px;box-shadow:0 14px 0 -4px #c79a00,0 30px 40px -10px #0008;text-align:center;width:min(78%,360px)}
+.stage .q small{display:block;font:800 13px Nunito,sans-serif;opacity:.7;margin-bottom:6px}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.panel{background:var(--card);border-radius:22px;padding:22px;box-shadow:inset 0 0 0 1px #ffffff12}
+.cards{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+.panel h2{font-size:26px;margin-bottom:12px}
+label{display:block;font-weight:800;font-size:14px;color:var(--mute);margin:12px 0 6px}
+input[type=text]{width:100%;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#0a3f3c;outline:none;min-height:48px}
+input[type=text]:focus{border-color:var(--sun)}
+.code-in{text-transform:uppercase;letter-spacing:.3em;font:800 26px "Baloo 2",sans-serif !important;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;font-weight:800;font-size:15px;min-height:44px}
+.chip[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--dark)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;padding:14px 22px;font:800 18px "Baloo 2",sans-serif;min-height:52px;background:var(--sun);color:var(--dark);box-shadow:0 6px 0 #c79a00;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #c79a00}
+.btn.alt{background:#ffffff;box-shadow:0 6px 0 #b9cfcc}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.wide{width:100%;margin-top:18px}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+.err{color:#ffb4ab;font-weight:800;font-size:15px;margin-top:10px;min-height:1em}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.how div{border-top:3px solid var(--line);padding-top:10px;color:var(--mute);font-size:15px}
+.how b{display:block;color:var(--ink);font:800 19px "Baloo 2",sans-serif}
+
+/* Lobby */
+.lobby{max-width:720px;margin:10px auto 0;text-align:center}
+.lobby h2{font-size:clamp(28px,5vw,40px)}
+.bigcode{display:flex;justify-content:center;gap:10px;margin:22px 0 10px}
+.bigcode span{display:grid;place-items:center;width:clamp(56px,14vw,84px);aspect-ratio:.82;border-radius:18px;background:var(--sun);color:var(--dark);font:800 clamp(36px,9vw,58px)/1 "Baloo 2",sans-serif;box-shadow:0 8px 0 #c79a00}
+.players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:26px 0}
+.pslot{border-radius:20px;padding:18px;background:var(--card);box-shadow:inset 0 0 0 2px #ffffff10;text-align:left;display:flex;align-items:center;gap:12px}
+.pslot.empty{background:transparent;box-shadow:inset 0 0 0 2px var(--line);color:var(--mute)}
+.av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:800 22px "Baloo 2",sans-serif;color:var(--dark)}
+.pslot .nm{font:800 20px "Baloo 2",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pslot small{display:block;color:var(--mute);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+
+/* Game */
+.hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin-bottom:14px}
+.ps{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:10px 14px;position:relative}
+.ps.r{flex-direction:row-reverse;text-align:right}
+.ps .nm{font-weight:900;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps .sc{font:800 26px/1 "Baloo 2",sans-serif}
+.ps .st{font-size:12px;color:var(--mute);font-weight:800}
+.ps .gain{position:absolute;top:-14px;font:800 20px "Baloo 2",sans-serif;color:var(--mint);opacity:0;pointer-events:none}
+.ps .gain.go{animation:gain 1.6s ease-out}
+.ps.r .gain{left:16px}.ps:not(.r) .gain{right:16px}
+@keyframes gain{0%{opacity:0;transform:translateY(10px)}15%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+.mid{text-align:center}
+.mid .qn{font:800 22px/1 "Baloo 2",sans-serif}
+.mid small{display:block;color:var(--mute);font-size:12px;font-weight:800}
+.timer{height:12px;border-radius:99px;background:#ffffff18;overflow:hidden;margin-bottom:16px}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--mint),var(--sun));border-radius:99px;transform-origin:left;transition:background .3s}
+.timer i.low{background:var(--coral)}
+.qcard{background:#fff;color:var(--dark);border-radius:26px;padding:clamp(18px,3vw,30px);text-align:center;box-shadow:0 14px 0 -4px #c4d8d5,0 30px 50px -20px #0009;margin-bottom:22px;min-height:180px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}
+.qcard .cat{display:inline-block;font-weight:900;font-size:13px;padding:5px 12px;border-radius:99px;background:#0b4744;color:#fff}
+.qcard .qf{font-size:clamp(90px,18vw,150px);margin:4px 0}
+.qcard h3{font-size:clamp(24px,3.8vw,36px);font-weight:800;max-width:24em}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ans{position:relative;display:flex;align-items:center;gap:14px;text-align:left;border:0;border-radius:20px;padding:16px 18px;min-height:76px;font:800 clamp(17px,2.3vw,21px)/1.2 Nunito,sans-serif;color:var(--dark);transition:transform .08s,opacity .25s,filter .25s}
+.ans .k{flex:none;width:38px;height:38px;border-radius:12px;background:#0000002a;display:grid;place-items:center;font:800 20px "Baloo 2",sans-serif}
+.ans:nth-child(1){background:var(--coral);box-shadow:0 7px 0 #c2453a}
+.ans:nth-child(2){background:var(--sky);box-shadow:0 7px 0 #2a83c4}
+.ans:nth-child(3){background:var(--sun);box-shadow:0 7px 0 #c79a00}
+.ans:nth-child(4){background:var(--mint);box-shadow:0 7px 0 #22a26c}
+.ans:not([disabled]):hover{transform:translateY(-2px)}
+.ans:not([disabled]):active{transform:translateY(4px)}
+.ans[disabled]{cursor:default}
+.ans.picked{outline:4px solid #fff;outline-offset:3px}
+.answers.rev .ans{opacity:.32;filter:saturate(.4)}
+.answers.rev .ans.right{opacity:1;filter:none;outline:4px solid #fff;outline-offset:3px}
+.answers.rev .ans.wrong{opacity:.75}
+.ans .tags{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font:900 12px Nunito,sans-serif;padding:4px 9px;border-radius:99px;background:var(--dark);color:#fff;white-space:nowrap}
+.tag.me{background:#fff;color:var(--dark);box-shadow:inset 0 0 0 2px var(--dark)}
+.status{text-align:center;color:var(--mute);font-weight:800;margin-top:18px;min-height:1.5em}
+.banner{background:#ffb4ab22;border:2px solid #ffb4ab66;color:#ffd9d4;border-radius:14px;padding:10px 14px;font-weight:800;margin-bottom:12px;text-align:center}
+
+/* End */
+.end{max-width:760px;margin:0 auto;text-align:center}
+.end h2{font-size:clamp(38px,7vw,64px);margin:6px 0 4px}
+.end .crown{font-size:56px}
+.podium{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:26px 0;align-items:end}
+.pod{border-radius:22px;background:var(--card);padding:20px}
+.pod.win{background:var(--sun);color:var(--dark);transform:translateY(-10px);box-shadow:0 10px 0 #c79a00}
+.pod .nm{font:800 22px "Baloo 2",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .sc{font:800 48px/1 "Baloo 2",sans-serif;margin:6px 0}
+.pod small{font-weight:800;opacity:.8}
+.recap{display:grid;gap:8px;text-align:left;margin:10px 0 26px}
+.rq{display:grid;grid-template-columns:minmax(0,1fr) 70px 70px;gap:10px;align-items:center;background:#ffffff0d;border-radius:12px;padding:9px 12px;font-size:15px}
+.rq .p{text-align:right;font-weight:900}
+.rq .p.z{color:#ffb4ab}
+.rq.h{background:none;font-size:12px;color:var(--mute);font-weight:900;padding-block:0}
+.rq .qt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media (max-width:860px){.hero{grid-template-columns:1fr;gap:20px}.stage{aspect-ratio:1/.6;order:-1}.cards{grid-template-columns:1fr}.how{grid-template-columns:1fr}}
+@media (max-width:520px){.answers{grid-template-columns:1fr}.ans{min-height:62px}.hud{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mid{grid-column:1/-1;order:-1}.ps .sc{font-size:22px}.players,.podium{grid-template-columns:1fr}.qcard{min-height:150px}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <button class="logo" id="home-btn" aria-label="Zur Startseite">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#ffcf33"/><path d="M22.5 6 11 22h7.5L16 34l13-17h-8z" fill="#0d1f1e"/></svg>
+    Wissensblitz
+  </button>
+  <div class="row" style="align-items:center;gap:14px"><button class="chip" id="snd" aria-pressed="true">Ton an</button><div class="conn"><i class="dot" id="cdot"></i><span id="ctext">Verbinde …</span></div></div>
+</header>
+
+<!-- HOME -->
+<section class="screen on" id="s-home">
+  <div class="hero">
+    <div>
+      <h1>Wer weiß es <span>schneller?</span></h1>
+      <p class="lead">Das Live-Quiz für zwei. Erstelle einen Raum, schick deinem Freund den Code, und dann geht es los: dieselben Fragen, gleichzeitig. Richtig und schnell bringt die meisten Punkte.</p>
+      <label for="name">Dein Name</label>
+      <input type="text" id="name" maxlength="16" placeholder="z. B. Davin" autocomplete="nickname">
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="tiles" id="tiles"></div>
+      <div class="q"><small>Frage 7 von 15</small>Welches Land hat diese Flagge?</div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="panel">
+      <h2>Neues Spiel</h2>
+      <label>Thema</label>
+      <div class="chips" id="cats"></div>
+      <label>Anzahl Fragen</label>
+      <div class="chips" id="counts"></div>
+      <button class="btn wide" id="create">Raum erstellen</button>
+      <div class="err" id="create-err"></div>
+    </div>
+    <div class="panel">
+      <h2>Beitreten</h2>
+      <label for="code">Raum-Code von deinem Freund</label>
+      <input type="text" id="code" class="code-in" maxlength="4" placeholder="ABCD" autocomplete="off" spellcheck="false">
+      <button class="btn alt wide" id="join">Beitreten</button>
+      <div class="err" id="join-err"></div>
+      <p class="note">Kein Mitspieler da? <button class="chip" id="solo" style="margin-top:8px">Alleine üben</button></p>
+    </div>
+  </div>
+
+  <div class="how">
+    <div><b>1. Raum erstellen</b>Du bekommst einen Code aus vier Buchstaben.</div>
+    <div><b>2. Freund einladen</b>Schick ihm den Link. Er gibt nur noch seinen Namen ein.</div>
+    <div><b>3. Schnell sein</b>Richtig in 1 Sekunde gibt fast 1000 Punkte, kurz vor Schluss nur 500.</div>
+  </div>
+</section>
+
+<!-- LOBBY -->
+<section class="screen" id="s-lobby">
+  <div class="lobby">
+    <h2 id="lobby-title">Dein Raum ist bereit</h2>
+    <div class="bigcode" id="bigcode"></div>
+    <p class="note" id="lobby-hint">Klick auf „Einladung kopieren“ und schick sie deinem Freund. Der Link enthält den Code schon.</p>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="copy">Einladung kopieren</button></div>
+    <div class="players" id="lobby-players"></div>
+    <div class="row" id="lobby-actions"></div>
+    <div class="err" id="lobby-err"></div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="s-game">
+  <div id="g-banner"></div>
+  <div class="hud">
+    <div class="ps" id="ps-me"><div class="av" style="background:var(--p1)" id="av-me"></div><div><div class="nm" id="nm-me"></div><div class="sc" id="sc-me">0</div><div class="st" id="st-me"></div></div><div class="gain" id="gain-me"></div></div>
+    <div class="mid"><div class="qn" id="qn">1 / 10</div><small id="qcat"></small></div>
+    <div class="ps r" id="ps-op"><div class="av" style="background:var(--p2)" id="av-op"></div><div><div class="nm" id="nm-op"></div><div class="sc" id="sc-op">0</div><div class="st" id="st-op"></div></div><div class="gain" id="gain-op"></div></div>
+  </div>
+  <div class="timer"><i id="bar"></i></div>
+  <div class="qcard"><span class="cat" id="q-cat"></span><div class="qf flag" id="q-flag"></div><h3 id="q-text"></h3></div>
+  <div class="answers" id="answers"></div>
+  <div class="status" id="status"></div>
+</section>
+
+<!-- END -->
+<section class="screen" id="s-end">
+  <div class="end">
+    <div class="crown" aria-hidden="true"><svg width="72" height="56" viewBox="0 0 72 56"><path d="M6 46 2 12l18 14L36 4l16 22 18-14-4 34z" fill="#ffcf33"/><rect x="6" y="48" width="60" height="7" rx="3" fill="#ffcf33"/></svg></div>
+    <h2 id="end-title"></h2>
+    <p class="note" id="end-sub"></p>
+    <div class="podium" id="podium"></div>
+    <div class="recap" id="recap"></div>
+    <div class="row" id="end-actions"></div>
+  </div>
+</section>
+</div>
+
+<script>(()=>{function e(e,t,n,r){Object.defineProperty(e,t,{get:n,set:r,enumerable:!0,configurable:!0})}function t(e){return e&&e.__esModule?e.default:e}class n{constructor(){this.chunkedMTU=16300,this._dataCount=1,this.chunk=e=>{let t=[],n=e.byteLength,r=Math.ceil(n/this.chunkedMTU),i=0,s=0;for(;s<n;){let o=Math.min(n,s+this.chunkedMTU),a=e.slice(s,o),c={__peerData:this._dataCount,n:i,data:a,total:r};t.push(c),s=o,i++}return this._dataCount++,t}}}class r{append_buffer(e){this.flush(),this._parts.push(e)}append(e){this._pieces.push(e)}flush(){if(this._pieces.length>0){let e=new Uint8Array(this._pieces);this._parts.push(e),this._pieces=[]}}toArrayBuffer(){let e=[];for(let t of this._parts)e.push(t);return function(e){let t=0;for(let n of e)t+=n.byteLength;let n=new Uint8Array(t),r=0;for(let t of e){let e=new Uint8Array(t.buffer,t.byteOffset,t.byteLength);n.set(e,r),r+=t.byteLength}return n}(e).buffer}constructor(){this.encoder=new TextEncoder,this._pieces=[],this._parts=[]}}function i(e){return new o(e).unpack()}function s(e){let t=new a,n=t.pack(e);return n instanceof Promise?n.then(()=>t.getBuffer()):t.getBuffer()}class o{unpack(){let e,t=this.unpack_uint8();if(t<128)return t;if((224^t)<32)return(224^t)-32;if((e=160^t)<=15)return this.unpack_raw(e);if((e=176^t)<=15)return this.unpack_string(e);if((e=144^t)<=15)return this.unpack_array(e);if((e=128^t)<=15)return this.unpack_map(e);switch(t){case 192:return null;case 193:case 212:case 213:case 214:case 215:return;case 194:return!1;case 195:return!0;case 202:return this.unpack_float();case 203:return this.unpack_double();case 204:return this.unpack_uint8();case 205:return this.unpack_uint16();case 206:return this.unpack_uint32();case 207:return this.unpack_uint64();case 208:return this.unpack_int8();case 209:return this.unpack_int16();case 210:return this.unpack_int32();case 211:return this.unpack_int64();case 216:return e=this.unpack_uint16(),this.unpack_string(e);case 217:return e=this.unpack_uint32(),this.unpack_string(e);case 218:return e=this.unpack_uint16(),this.unpack_raw(e);case 219:return e=this.unpack_uint32(),this.unpack_raw(e);case 220:return e=this.unpack_uint16(),this.unpack_array(e);case 221:return e=this.unpack_uint32(),this.unpack_array(e);case 222:return e=this.unpack_uint16(),this.unpack_map(e);case 223:return e=this.unpack_uint32(),this.unpack_map(e)}}unpack_uint8(){let e=255&this.dataView[this.index];return this.index++,e}unpack_uint16(){let e=this.read(2),t=(255&e[0])*256+(255&e[1]);return this.index+=2,t}unpack_uint32(){let e=this.read(4),t=((256*e[0]+e[1])*256+e[2])*256+e[3];return this.index+=4,t}unpack_uint64(){let e=this.read(8),t=((((((256*e[0]+e[1])*256+e[2])*256+e[3])*256+e[4])*256+e[5])*256+e[6])*256+e[7];return this.index+=8,t}unpack_int8(){let e=this.unpack_uint8();return e<128?e:e-256}unpack_int16(){let e=this.unpack_uint16();return e<32768?e:e-65536}unpack_int32(){let e=this.unpack_uint32();return e<0x80000000?e:e-0x100000000}unpack_int64(){let e=this.unpack_uint64();return e<0x8000000000000000?e:e-0xffffffffffffffff}unpack_raw(e){if(this.length<this.index+e)throw Error(`BinaryPackFailure: index is out of range ${this.index} ${e} ${this.length}`);let t=this.dataBuffer.slice(this.index,this.index+e);return this.index+=e,t}unpack_string(e){let t,n,r=this.read(e),i=0,s="";for(;i<e;)(t=r[i])<160?(n=t,i++):(192^t)<32?(n=(31&t)<<6|63&r[i+1],i+=2):(224^t)<16?(n=(15&t)<<12|(63&r[i+1])<<6|63&r[i+2],i+=3):(n=(7&t)<<18|(63&r[i+1])<<12|(63&r[i+2])<<6|63&r[i+3],i+=4),s+=String.fromCodePoint(n);return this.index+=e,s}unpack_array(e){let t=Array(e);for(let n=0;n<e;n++)t[n]=this.unpack();return t}unpack_map(e){let t={};for(let n=0;n<e;n++)t[this.unpack()]=this.unpack();return t}unpack_float(){let e=this.unpack_uint32();return(0==e>>31?1:-1)*(8388607&e|8388608)*2**((e>>23&255)-127-23)}unpack_double(){let e=this.unpack_uint32(),t=this.unpack_uint32(),n=(e>>20&2047)-1023;return(0==e>>31?1:-1)*((1048575&e|1048576)*2**(n-20)+t*2**(n-52))}read(e){let t=this.index;if(t+e<=this.length)return this.dataView.subarray(t,t+e);throw Error("BinaryPackFailure: read index out of range")}constructor(e){this.index=0,this.dataBuffer=e,this.dataView=new Uint8Array(this.dataBuffer),this.length=this.dataBuffer.byteLength}}class a{getBuffer(){return this._bufferBuilder.toArrayBuffer()}pack(e){if("string"==typeof e)this.pack_string(e);else if("number"==typeof e)Math.floor(e)===e?this.pack_integer(e):this.pack_double(e);else if("boolean"==typeof e)!0===e?this._bufferBuilder.append(195):!1===e&&this._bufferBuilder.append(194);else if(void 0===e)this._bufferBuilder.append(192);else if("object"==typeof e)if(null===e)this._bufferBuilder.append(192);else{let t=e.constructor;if(e instanceof Array){let t=this.pack_array(e);if(t instanceof Promise)return t.then(()=>this._bufferBuilder.flush())}else if(e instanceof ArrayBuffer)this.pack_bin(new Uint8Array(e));else if("BYTES_PER_ELEMENT"in e)this.pack_bin(new Uint8Array(e.buffer,e.byteOffset,e.byteLength));else if(e instanceof Date)this.pack_string(e.toString());else if(e instanceof Blob)return e.arrayBuffer().then(e=>{this.pack_bin(new Uint8Array(e)),this._bufferBuilder.flush()});else if(t==Object||t.toString().startsWith("class")){let t=this.pack_object(e);if(t instanceof Promise)return t.then(()=>this._bufferBuilder.flush())}else throw Error(`Type "${t.toString()}" not yet supported`)}else throw Error(`Type "${typeof e}" not yet supported`);this._bufferBuilder.flush()}pack_bin(e){let t=e.length;if(t<=15)this.pack_uint8(160+t);else if(t<=65535)this._bufferBuilder.append(218),this.pack_uint16(t);else if(t<=0xffffffff)this._bufferBuilder.append(219),this.pack_uint32(t);else throw Error("Invalid length");this._bufferBuilder.append_buffer(e)}pack_string(e){let t=this._textEncoder.encode(e),n=t.length;if(n<=15)this.pack_uint8(176+n);else if(n<=65535)this._bufferBuilder.append(216),this.pack_uint16(n);else if(n<=0xffffffff)this._bufferBuilder.append(217),this.pack_uint32(n);else throw Error("Invalid length");this._bufferBuilder.append_buffer(t)}pack_array(e){let t=e.length;if(t<=15)this.pack_uint8(144+t);else if(t<=65535)this._bufferBuilder.append(220),this.pack_uint16(t);else if(t<=0xffffffff)this._bufferBuilder.append(221),this.pack_uint32(t);else throw Error("Invalid length");let n=r=>{if(r<t){let t=this.pack(e[r]);return t instanceof Promise?t.then(()=>n(r+1)):n(r+1)}};return n(0)}pack_integer(e){if(e>=-32&&e<=127)this._bufferBuilder.append(255&e);else if(e>=0&&e<=255)this._bufferBuilder.append(204),this.pack_uint8(e);else if(e>=-128&&e<=127)this._bufferBuilder.append(208),this.pack_int8(e);else if(e>=0&&e<=65535)this._bufferBuilder.append(205),this.pack_uint16(e);else if(e>=-32768&&e<=32767)this._bufferBuilder.append(209),this.pack_int16(e);else if(e>=0&&e<=0xffffffff)this._bufferBuilder.append(206),this.pack_uint32(e);else if(e>=-0x80000000&&e<=0x7fffffff)this._bufferBuilder.append(210),this.pack_int32(e);else if(e>=-0x8000000000000000&&e<=0x8000000000000000)this._bufferBuilder.append(211),this.pack_int64(e);else if(e>=0&&e<=0xffffffffffffffff)this._bufferBuilder.append(207),this.pack_uint64(e);else throw Error("Invalid integer")}pack_double(e){let t=0;e<0&&(t=1,e=-e);let n=Math.floor(Math.log(e)/Math.LN2),r=Math.floor((e/2**n-1)*0x10000000000000),i=t<<31|n+1023<<20|r/0x100000000&1048575;this._bufferBuilder.append(203),this.pack_int32(i),this.pack_int32(r%0x100000000)}pack_object(e){let t=Object.keys(e),n=t.length;if(n<=15)this.pack_uint8(128+n);else if(n<=65535)this._bufferBuilder.append(222),this.pack_uint16(n);else if(n<=0xffffffff)this._bufferBuilder.append(223),this.pack_uint32(n);else throw Error("Invalid length");let r=n=>{if(n<t.length){let i=t[n];if(e.hasOwnProperty(i)){this.pack(i);let t=this.pack(e[i]);if(t instanceof Promise)return t.then(()=>r(n+1))}return r(n+1)}};return r(0)}pack_uint8(e){this._bufferBuilder.append(e)}pack_uint16(e){this._bufferBuilder.append(e>>8),this._bufferBuilder.append(255&e)}pack_uint32(e){let t=0|e;this._bufferBuilder.append((0xff000000&t)>>>24),this._bufferBuilder.append((0xff0000&t)>>>16),this._bufferBuilder.append((65280&t)>>>8),this._bufferBuilder.append(255&t)}pack_uint64(e){let t=e/0x100000000,n=e%0x100000000;this._bufferBuilder.append((0xff000000&t)>>>24),this._bufferBuilder.append((0xff0000&t)>>>16),this._bufferBuilder.append((65280&t)>>>8),this._bufferBuilder.append(255&t),this._bufferBuilder.append((0xff000000&n)>>>24),this._bufferBuilder.append((0xff0000&n)>>>16),this._bufferBuilder.append((65280&n)>>>8),this._bufferBuilder.append(255&n)}pack_int8(e){this._bufferBuilder.append(255&e)}pack_int16(e){this._bufferBuilder.append((65280&e)>>8),this._bufferBuilder.append(255&e)}pack_int32(e){this._bufferBuilder.append(e>>>24&255),this._bufferBuilder.append((0xff0000&e)>>>16),this._bufferBuilder.append((65280&e)>>>8),this._bufferBuilder.append(255&e)}pack_int64(e){let t=Math.floor(e/0x100000000),n=e%0x100000000;this._bufferBuilder.append((0xff000000&t)>>>24),this._bufferBuilder.append((0xff0000&t)>>>16),this._bufferBuilder.append((65280&t)>>>8),this._bufferBuilder.append(255&t),this._bufferBuilder.append((0xff000000&n)>>>24),this._bufferBuilder.append((0xff0000&n)>>>16),this._bufferBuilder.append((65280&n)>>>8),this._bufferBuilder.append(255&n)}constructor(){this._bufferBuilder=new r,this._textEncoder=new TextEncoder}}"use strict";let c=!0,p=!0;function d(e,t,n){let r=e.match(t);return r&&r.length>=n&&parseInt(r[n],10)}function l(e,t,n){if(!e.RTCPeerConnection)return;let r=e.RTCPeerConnection.prototype,i=r.addEventListener;r.addEventListener=function(e,r){if(e!==t)return i.apply(this,arguments);let s=e=>{let t=n(e);t&&(r.handleEvent?r.handleEvent(t):r(t))};return this._eventMap=this._eventMap||{},this._eventMap[t]||(this._eventMap[t]=new Map),this._eventMap[t].set(r,s),i.apply(this,[e,s])};let s=r.removeEventListener;r.removeEventListener=function(e,n){if(e!==t||!this._eventMap||!this._eventMap[t]||!this._eventMap[t].has(n))return s.apply(this,arguments);let r=this._eventMap[t].get(n);return this._eventMap[t].delete(n),0===this._eventMap[t].size&&delete this._eventMap[t],0===Object.keys(this._eventMap).length&&delete this._eventMap,s.apply(this,[e,r])},Object.defineProperty(r,"on"+t,{get(){return this["_on"+t]},set(e){this["_on"+t]&&(this.removeEventListener(t,this["_on"+t]),delete this["_on"+t]),e&&this.addEventListener(t,this["_on"+t]=e)},enumerable:!0,configurable:!0})}function h(e){return"boolean"!=typeof e?Error("Argument type: "+typeof e+". Please use a boolean."):(c=e,e?"adapter.js logging disabled":"adapter.js logging enabled")}function u(e){return"boolean"!=typeof e?Error("Argument type: "+typeof e+". Please use a boolean."):(p=!e,"adapter.js deprecation warnings "+(e?"disabled":"enabled"))}function f(){"object"==typeof window&&(c||"undefined"!=typeof console&&"function"==typeof console.log&&console.log.apply(console,arguments))}function m(e,t){p&&console.warn(e+" is deprecated, please use "+t+" instead.")}function _(e){return"[object Object]"===Object.prototype.toString.call(e)}function g(e,t,n){let r=n?"outbound-rtp":"inbound-rtp",i=new Map;if(null===t)return i;let s=[];return e.forEach(e=>{"track"===e.type&&e.trackIdentifier===t.id&&s.push(e)}),s.forEach(t=>{e.forEach(n=>{n.type===r&&n.trackId===t.id&&function e(t,n,r){!n||r.has(n.id)||(r.set(n.id,n),Object.keys(n).forEach(i=>{i.endsWith("Id")?e(t,t.get(n[i]),r):i.endsWith("Ids")&&n[i].forEach(n=>{e(t,t.get(n),r)})}))}(e,n,i)})}),i}"use strict";var y={};function C(e,t){let n=e&&e.navigator;if(!n.mediaDevices)return;let r=function(e){if("object"!=typeof e||e.mandatory||e.optional)return e;let t={};return Object.keys(e).forEach(n=>{if("require"===n||"advanced"===n||"mediaSource"===n)return;let r="object"==typeof e[n]?e[n]:{ideal:e[n]};void 0!==r.exact&&"number"==typeof r.exact&&(r.min=r.max=r.exact);let i=function(e,t){return e?e+t.charAt(0).toUpperCase()+t.slice(1):"deviceId"===t?"sourceId":t};if(void 0!==r.ideal){t.optional=t.optional||[];let e={};"number"==typeof r.ideal?(e[i("min",n)]=r.ideal,t.optional.push(e),(e={})[i("max",n)]=r.ideal):e[i("",n)]=r.ideal,t.optional.push(e)}void 0!==r.exact&&"number"!=typeof r.exact?(t.mandatory=t.mandatory||{},t.mandatory[i("",n)]=r.exact):["min","max"].forEach(e=>{void 0!==r[e]&&(t.mandatory=t.mandatory||{},t.mandatory[i(e,n)]=r[e])})}),e.advanced&&(t.optional=(t.optional||[]).concat(e.advanced)),t},i=function(e,i){if(t.version>=61)return i(e);if((e=JSON.parse(JSON.stringify(e)))&&"object"==typeof e.audio){let t=function(e,t,n){t in e&&!(n in e)&&(e[n]=e[t],delete e[t])};t((e=JSON.parse(JSON.stringify(e))).audio,"autoGainControl","googAutoGainControl"),t(e.audio,"noiseSuppression","googNoiseSuppression"),e.audio=r(e.audio)}if(e&&"object"==typeof e.video){let s=e.video.facingMode;s=s&&("object"==typeof s?s:{ideal:s});let o=t.version<66;if(s&&("user"===s.exact||"environment"===s.exact||"user"===s.ideal||"environment"===s.ideal)&&!(n.mediaDevices.getSupportedConstraints&&n.mediaDevices.getSupportedConstraints().facingMode&&!o)){let t;if(delete e.video.facingMode,"environment"===s.exact||"environment"===s.ideal?t=["back","rear"]:("user"===s.exact||"user"===s.ideal)&&(t=["front"]),t)return n.mediaDevices.enumerateDevices().then(n=>{let o=(n=n.filter(e=>"videoinput"===e.kind)).find(e=>t.some(t=>e.label.toLowerCase().includes(t)));return!o&&n.length&&t.includes("back")&&(o=n[n.length-1]),o&&(e.video.deviceId=s.exact?{exact:o.deviceId}:{ideal:o.deviceId}),e.video=r(e.video),f("chrome: "+JSON.stringify(e)),i(e)})}e.video=r(e.video)}return f("chrome: "+JSON.stringify(e)),i(e)},s=function(e){return t.version>=64?e:{name:({PermissionDeniedError:"NotAllowedError",PermissionDismissedError:"NotAllowedError",InvalidStateError:"NotAllowedError",DevicesNotFoundError:"NotFoundError",ConstraintNotSatisfiedError:"OverconstrainedError",TrackStartError:"NotReadableError",MediaDeviceFailedDueToShutdown:"NotAllowedError",MediaDeviceKillSwitchOn:"NotAllowedError",TabCaptureError:"AbortError",ScreenCaptureError:"AbortError",DeviceCaptureError:"AbortError"})[e.name]||e.name,message:e.message,constraint:e.constraint||e.constraintName,toString(){return this.name+(this.message&&": ")+this.message}}};if(n.getUserMedia=(function(e,t,r){i(e,e=>{n.webkitGetUserMedia(e,t,e=>{r&&r(s(e))})})}).bind(n),n.mediaDevices.getUserMedia){let e=n.mediaDevices.getUserMedia.bind(n.mediaDevices);n.mediaDevices.getUserMedia=function(t){return i(t,t=>e(t).then(e=>{if(t.audio&&!e.getAudioTracks().length||t.video&&!e.getVideoTracks().length)throw e.getTracks().forEach(e=>{e.stop()}),new DOMException("","NotFoundError");return e},e=>Promise.reject(s(e))))}}}"use strict";function v(e){e.MediaStream=e.MediaStream||e.webkitMediaStream}function b(e){if("object"!=typeof e||!e.RTCPeerConnection||"ontrack"in e.RTCPeerConnection.prototype)l(e,"track",e=>(e.transceiver||Object.defineProperty(e,"transceiver",{value:{receiver:e.receiver}}),e));else{Object.defineProperty(e.RTCPeerConnection.prototype,"ontrack",{get(){return this._ontrack},set(e){this._ontrack&&this.removeEventListener("track",this._ontrack),this.addEventListener("track",this._ontrack=e)},enumerable:!0,configurable:!0});let t=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(){return this._ontrackpoly||(this._ontrackpoly=t=>{t.stream.addEventListener("addtrack",n=>{let r;r=e.RTCPeerConnection.prototype.getReceivers?this.getReceivers().find(e=>e.track&&e.track.id===n.track.id):{track:n.track};let i=new Event("track");i.track=n.track,i.receiver=r,i.transceiver={receiver:r},i.streams=[t.stream],this.dispatchEvent(i)}),t.stream.getTracks().forEach(n=>{let r;r=e.RTCPeerConnection.prototype.getReceivers?this.getReceivers().find(e=>e.track&&e.track.id===n.id):{track:n};let i=new Event("track");i.track=n,i.receiver=r,i.transceiver={receiver:r},i.streams=[t.stream],this.dispatchEvent(i)})},this.addEventListener("addstream",this._ontrackpoly)),t.apply(this,arguments)}}}function T(e){if("object"==typeof e&&e.RTCPeerConnection&&!("getSenders"in e.RTCPeerConnection.prototype)&&"createDTMFSender"in e.RTCPeerConnection.prototype){let t=function(e,t){return{track:t,get dtmf(){return void 0===this._dtmf&&("audio"===t.kind?this._dtmf=e.createDTMFSender(t):this._dtmf=null),this._dtmf},_pc:e}};if(!e.RTCPeerConnection.prototype.getSenders){e.RTCPeerConnection.prototype.getSenders=function(){return this._senders=this._senders||[],this._senders.slice()};let n=e.RTCPeerConnection.prototype.addTrack;e.RTCPeerConnection.prototype.addTrack=function(e,r){let i=n.apply(this,arguments);return i||(i=t(this,e),this._senders.push(i)),i};let r=e.RTCPeerConnection.prototype.removeTrack;e.RTCPeerConnection.prototype.removeTrack=function(e){r.apply(this,arguments);let t=this._senders.indexOf(e);-1!==t&&this._senders.splice(t,1)}}let n=e.RTCPeerConnection.prototype.addStream;e.RTCPeerConnection.prototype.addStream=function(e){this._senders=this._senders||[],n.apply(this,[e]),e.getTracks().forEach(e=>{this._senders.push(t(this,e))})};let r=e.RTCPeerConnection.prototype.removeStream;e.RTCPeerConnection.prototype.removeStream=function(e){this._senders=this._senders||[],r.apply(this,[e]),e.getTracks().forEach(e=>{let t=this._senders.find(t=>t.track===e);t&&this._senders.splice(this._senders.indexOf(t),1)})}}else if("object"==typeof e&&e.RTCPeerConnection&&"getSenders"in e.RTCPeerConnection.prototype&&"createDTMFSender"in e.RTCPeerConnection.prototype&&e.RTCRtpSender&&!("dtmf"in e.RTCRtpSender.prototype)){let t=e.RTCPeerConnection.prototype.getSenders;e.RTCPeerConnection.prototype.getSenders=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e},Object.defineProperty(e.RTCRtpSender.prototype,"dtmf",{get(){return void 0===this._dtmf&&("audio"===this.track.kind?this._dtmf=this._pc.createDTMFSender(this.track):this._dtmf=null),this._dtmf}})}}function S(e){if(!("object"==typeof e&&e.RTCPeerConnection&&e.RTCRtpSender&&e.RTCRtpReceiver))return;if(!("getStats"in e.RTCRtpSender.prototype)){let t=e.RTCPeerConnection.prototype.getSenders;t&&(e.RTCPeerConnection.prototype.getSenders=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e});let n=e.RTCPeerConnection.prototype.addTrack;n&&(e.RTCPeerConnection.prototype.addTrack=function(){let e=n.apply(this,arguments);return e._pc=this,e}),e.RTCRtpSender.prototype.getStats=function(){let e=this;return this._pc.getStats().then(t=>g(t,e.track,!0))}}if(!("getStats"in e.RTCRtpReceiver.prototype)){let t=e.RTCPeerConnection.prototype.getReceivers;t&&(e.RTCPeerConnection.prototype.getReceivers=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e}),l(e,"track",e=>(e.receiver._pc=e.srcElement,e)),e.RTCRtpReceiver.prototype.getStats=function(){let e=this;return this._pc.getStats().then(t=>g(t,e.track,!1))}}if(!("getStats"in e.RTCRtpSender.prototype&&"getStats"in e.RTCRtpReceiver.prototype))return;let t=e.RTCPeerConnection.prototype.getStats;e.RTCPeerConnection.prototype.getStats=function(){if(arguments.length>0&&arguments[0]instanceof e.MediaStreamTrack){let e,t,n,r=arguments[0];return(this.getSenders().forEach(t=>{t.track===r&&(e?n=!0:e=t)}),this.getReceivers().forEach(e=>(e.track===r&&(t?n=!0:t=e),e.track===r)),n||e&&t)?Promise.reject(new DOMException("There are more than one sender or receiver for the track.","InvalidAccessError")):e?e.getStats():t?t.getStats():Promise.reject(new DOMException("There is no sender or receiver for the track.","InvalidAccessError"))}return t.apply(this,arguments)}}function k(e){e.RTCPeerConnection.prototype.getLocalStreams=function(){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},Object.keys(this._shimmedLocalStreams).map(e=>this._shimmedLocalStreams[e][0])};let t=e.RTCPeerConnection.prototype.addTrack;e.RTCPeerConnection.prototype.addTrack=function(e,n){if(!n)return t.apply(this,arguments);this._shimmedLocalStreams=this._shimmedLocalStreams||{};let r=t.apply(this,arguments);return this._shimmedLocalStreams[n.id]?-1===this._shimmedLocalStreams[n.id].indexOf(r)&&this._shimmedLocalStreams[n.id].push(r):this._shimmedLocalStreams[n.id]=[n,r],r};let n=e.RTCPeerConnection.prototype.addStream;e.RTCPeerConnection.prototype.addStream=function(e){this._shimmedLocalStreams=this._shimmedLocalStreams||{},e.getTracks().forEach(e=>{if(this.getSenders().find(t=>t.track===e))throw new DOMException("Track already exists.","InvalidAccessError")});let t=this.getSenders();n.apply(this,arguments);let r=this.getSenders().filter(e=>-1===t.indexOf(e));this._shimmedLocalStreams[e.id]=[e].concat(r)};let r=e.RTCPeerConnection.prototype.removeStream;e.RTCPeerConnection.prototype.removeStream=function(e){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},delete this._shimmedLocalStreams[e.id],r.apply(this,arguments)};let i=e.RTCPeerConnection.prototype.removeTrack;e.RTCPeerConnection.prototype.removeTrack=function(e){return this._shimmedLocalStreams=this._shimmedLocalStreams||{},e&&Object.keys(this._shimmedLocalStreams).forEach(t=>{let n=this._shimmedLocalStreams[t].indexOf(e);-1!==n&&this._shimmedLocalStreams[t].splice(n,1),1===this._shimmedLocalStreams[t].length&&delete this._shimmedLocalStreams[t]}),i.apply(this,arguments)}}function R(e,t){if(!e.RTCPeerConnection)return;if(e.RTCPeerConnection.prototype.addTrack&&t.version>=65)return k(e);let n=e.RTCPeerConnection.prototype.getLocalStreams;e.RTCPeerConnection.prototype.getLocalStreams=function(){let e=n.apply(this);return this._reverseStreams=this._reverseStreams||{},e.map(e=>this._reverseStreams[e.id])};let r=e.RTCPeerConnection.prototype.addStream;e.RTCPeerConnection.prototype.addStream=function(t){if(this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{},t.getTracks().forEach(e=>{if(this.getSenders().find(t=>t.track===e))throw new DOMException("Track already exists.","InvalidAccessError")}),!this._reverseStreams[t.id]){let n=new e.MediaStream(t.getTracks());this._streams[t.id]=n,this._reverseStreams[n.id]=t,t=n}r.apply(this,[t])};let i=e.RTCPeerConnection.prototype.removeStream;function s(e,t){let n=t.sdp;return Object.keys(e._reverseStreams||[]).forEach(t=>{let r=e._reverseStreams[t],i=e._streams[r.id];n=n.replace(RegExp(i.id,"g"),r.id)}),new RTCSessionDescription({type:t.type,sdp:n})}e.RTCPeerConnection.prototype.removeStream=function(e){this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{},i.apply(this,[this._streams[e.id]||e]),delete this._reverseStreams[this._streams[e.id]?this._streams[e.id].id:e.id],delete this._streams[e.id]},e.RTCPeerConnection.prototype.addTrack=function(t,n){if("closed"===this.signalingState)throw new DOMException("The RTCPeerConnection's signalingState is 'closed'.","InvalidStateError");let r=[].slice.call(arguments,1);if(1!==r.length||!r[0].getTracks().find(e=>e===t))throw new DOMException("The adapter.js addTrack polyfill only supports a single  stream which is associated with the specified track.","NotSupportedError");if(this.getSenders().find(e=>e.track===t))throw new DOMException("Track already exists.","InvalidAccessError");this._streams=this._streams||{},this._reverseStreams=this._reverseStreams||{};let i=this._streams[n.id];if(i)i.addTrack(t),Promise.resolve().then(()=>{this.dispatchEvent(new Event("negotiationneeded"))});else{let r=new e.MediaStream([t]);this._streams[n.id]=r,this._reverseStreams[r.id]=n,this.addStream(r)}return this.getSenders().find(e=>e.track===t)},["createOffer","createAnswer"].forEach(function(t){let n=e.RTCPeerConnection.prototype[t];e.RTCPeerConnection.prototype[t]=({[t](){let e=arguments,t=arguments.length&&"function"==typeof arguments[0];return t?n.apply(this,[t=>{let n=s(this,t);e[0].apply(null,[n])},t=>{e[1]&&e[1].apply(null,t)},arguments[2]]):n.apply(this,arguments).then(e=>s(this,e))}})[t]});let o=e.RTCPeerConnection.prototype.setLocalDescription;e.RTCPeerConnection.prototype.setLocalDescription=function(){var e,t;let n;return arguments.length&&arguments[0].type?(arguments[0]=(e=this,t=arguments[0],n=t.sdp,Object.keys(e._reverseStreams||[]).forEach(t=>{let r=e._reverseStreams[t],i=e._streams[r.id];n=n.replace(RegExp(r.id,"g"),i.id)}),new RTCSessionDescription({type:t.type,sdp:n})),o.apply(this,arguments)):o.apply(this,arguments)};let a=Object.getOwnPropertyDescriptor(e.RTCPeerConnection.prototype,"localDescription");Object.defineProperty(e.RTCPeerConnection.prototype,"localDescription",{get(){let e=a.get.apply(this);return""===e.type?e:s(this,e)}}),e.RTCPeerConnection.prototype.removeTrack=function(e){let t;if("closed"===this.signalingState)throw new DOMException("The RTCPeerConnection's signalingState is 'closed'.","InvalidStateError");if(!e._pc)throw new DOMException("Argument 1 of RTCPeerConnection.removeTrack does not implement interface RTCRtpSender.","TypeError");if(e._pc!==this)throw new DOMException("Sender was not created by this connection.","InvalidAccessError");this._streams=this._streams||{},Object.keys(this._streams).forEach(n=>{this._streams[n].getTracks().find(t=>e.track===t)&&(t=this._streams[n])}),t&&(1===t.getTracks().length?this.removeStream(this._reverseStreams[t.id]):t.removeTrack(e.track),this.dispatchEvent(new Event("negotiationneeded")))}}function P(e,t){!e.RTCPeerConnection&&e.webkitRTCPeerConnection&&(e.RTCPeerConnection=e.webkitRTCPeerConnection),e.RTCPeerConnection&&t.version<53&&["setLocalDescription","setRemoteDescription","addIceCandidate"].forEach(function(t){let n=e.RTCPeerConnection.prototype[t];e.RTCPeerConnection.prototype[t]=({[t](){return arguments[0]=new("addIceCandidate"===t?e.RTCIceCandidate:e.RTCSessionDescription)(arguments[0]),n.apply(this,arguments)}})[t]})}function w(e,t){l(e,"negotiationneeded",e=>{let n=e.target;if(!(t.version<72)&&(!n.getConfiguration||"plan-b"!==n.getConfiguration().sdpSemantics)||"stable"===n.signalingState)return e})}"use strict";e(y,"shimMediaStream",()=>v),e(y,"shimOnTrack",()=>b),e(y,"shimGetSendersWithDtmf",()=>T),e(y,"shimSenderReceiverGetStats",()=>S),e(y,"shimAddTrackRemoveTrackWithNative",()=>k),e(y,"shimAddTrackRemoveTrack",()=>R),e(y,"shimPeerConnection",()=>P),e(y,"fixNegotiationNeeded",()=>w),e(y,"shimGetUserMedia",()=>C);var E={};function x(e,t){let n=e&&e.navigator,r=e&&e.MediaStreamTrack;if(n.getUserMedia=function(e,t,r){m("navigator.getUserMedia","navigator.mediaDevices.getUserMedia"),n.mediaDevices.getUserMedia(e).then(t,r)},!(t.version>55&&"autoGainControl"in n.mediaDevices.getSupportedConstraints())){let e=function(e,t,n){t in e&&!(n in e)&&(e[n]=e[t],delete e[t])},t=n.mediaDevices.getUserMedia.bind(n.mediaDevices);if(n.mediaDevices.getUserMedia=function(n){return"object"==typeof n&&"object"==typeof n.audio&&(e((n=JSON.parse(JSON.stringify(n))).audio,"autoGainControl","mozAutoGainControl"),e(n.audio,"noiseSuppression","mozNoiseSuppression")),t(n)},r&&r.prototype.getSettings){let t=r.prototype.getSettings;r.prototype.getSettings=function(){let n=t.apply(this,arguments);return e(n,"mozAutoGainControl","autoGainControl"),e(n,"mozNoiseSuppression","noiseSuppression"),n}}if(r&&r.prototype.applyConstraints){let t=r.prototype.applyConstraints;r.prototype.applyConstraints=function(n){return"audio"===this.kind&&"object"==typeof n&&(e(n=JSON.parse(JSON.stringify(n)),"autoGainControl","mozAutoGainControl"),e(n,"noiseSuppression","mozNoiseSuppression")),t.apply(this,[n])}}}}"use strict";function D(e,t){e.navigator.mediaDevices&&"getDisplayMedia"in e.navigator.mediaDevices||e.navigator.mediaDevices&&(e.navigator.mediaDevices.getDisplayMedia=function(n){if(!(n&&n.video)){let e=new DOMException("getDisplayMedia without video constraints is undefined");return e.name="NotFoundError",e.code=8,Promise.reject(e)}return!0===n.video?n.video={mediaSource:t}:n.video.mediaSource=t,e.navigator.mediaDevices.getUserMedia(n)})}"use strict";function I(e){"object"==typeof e&&e.RTCTrackEvent&&"receiver"in e.RTCTrackEvent.prototype&&!("transceiver"in e.RTCTrackEvent.prototype)&&Object.defineProperty(e.RTCTrackEvent.prototype,"transceiver",{get(){return{receiver:this.receiver}}})}function M(e,t){if("object"!=typeof e||!(e.RTCPeerConnection||e.mozRTCPeerConnection))return;!e.RTCPeerConnection&&e.mozRTCPeerConnection&&(e.RTCPeerConnection=e.mozRTCPeerConnection),t.version<53&&["setLocalDescription","setRemoteDescription","addIceCandidate"].forEach(function(t){let n=e.RTCPeerConnection.prototype[t];e.RTCPeerConnection.prototype[t]=({[t](){return arguments[0]=new("addIceCandidate"===t?e.RTCIceCandidate:e.RTCSessionDescription)(arguments[0]),n.apply(this,arguments)}})[t]});let n={inboundrtp:"inbound-rtp",outboundrtp:"outbound-rtp",candidatepair:"candidate-pair",localcandidate:"local-candidate",remotecandidate:"remote-candidate"},r=e.RTCPeerConnection.prototype.getStats;e.RTCPeerConnection.prototype.getStats=function(){let[e,i,s]=arguments;return r.apply(this,[e||null]).then(e=>{if(t.version<53&&!i)try{e.forEach(e=>{e.type=n[e.type]||e.type})}catch(t){if("TypeError"!==t.name)throw t;e.forEach((t,r)=>{e.set(r,Object.assign({},t,{type:n[t.type]||t.type}))})}return e}).then(i,s)}}function O(e){if(!("object"==typeof e&&e.RTCPeerConnection&&e.RTCRtpSender)||e.RTCRtpSender&&"getStats"in e.RTCRtpSender.prototype)return;let t=e.RTCPeerConnection.prototype.getSenders;t&&(e.RTCPeerConnection.prototype.getSenders=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e});let n=e.RTCPeerConnection.prototype.addTrack;n&&(e.RTCPeerConnection.prototype.addTrack=function(){let e=n.apply(this,arguments);return e._pc=this,e}),e.RTCRtpSender.prototype.getStats=function(){return this.track?this._pc.getStats(this.track):Promise.resolve(new Map)}}function L(e){if(!("object"==typeof e&&e.RTCPeerConnection&&e.RTCRtpSender)||e.RTCRtpSender&&"getStats"in e.RTCRtpReceiver.prototype)return;let t=e.RTCPeerConnection.prototype.getReceivers;t&&(e.RTCPeerConnection.prototype.getReceivers=function(){let e=t.apply(this,[]);return e.forEach(e=>e._pc=this),e}),l(e,"track",e=>(e.receiver._pc=e.srcElement,e)),e.RTCRtpReceiver.prototype.getStats=function(){return this._pc.getStats(this.track)}}function A(e){!e.RTCPeerConnection||"removeStream"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.removeStream=function(e){m("removeStream","removeTrack"),this.getSenders().forEach(t=>{t.track&&e.getTracks().includes(t.track)&&this.removeTrack(t)})})}function j(e){e.DataChannel&&!e.RTCDataChannel&&(e.RTCDataChannel=e.DataChannel)}function B(e){if(!("object"==typeof e&&e.RTCPeerConnection))return;let t=e.RTCPeerConnection.prototype.addTransceiver;t&&(e.RTCPeerConnection.prototype.addTransceiver=function(){this.setParametersPromises=[];let e=arguments[1]&&arguments[1].sendEncodings;void 0===e&&(e=[]);let n=(e=[...e]).length>0;n&&e.forEach(e=>{if("rid"in e&&!/^[a-z0-9]{0,16}$/i.test(e.rid))throw TypeError("Invalid RID value provided.");if("scaleResolutionDownBy"in e&&!(parseFloat(e.scaleResolutionDownBy)>=1))throw RangeError("scale_resolution_down_by must be >= 1.0");if("maxFramerate"in e&&!(parseFloat(e.maxFramerate)>=0))throw RangeError("max_framerate must be >= 0.0")});let r=t.apply(this,arguments);if(n){let{sender:t}=r,n=t.getParameters();"encodings"in n&&(1!==n.encodings.length||0!==Object.keys(n.encodings[0]).length)||(n.encodings=e,t.sendEncodings=e,this.setParametersPromises.push(t.setParameters(n).then(()=>{delete t.sendEncodings}).catch(()=>{delete t.sendEncodings})))}return r})}function U(e){if(!("object"==typeof e&&e.RTCRtpSender))return;let t=e.RTCRtpSender.prototype.getParameters;t&&(e.RTCRtpSender.prototype.getParameters=function(){let e=t.apply(this,arguments);return"encodings"in e||(e.encodings=[].concat(this.sendEncodings||[{}])),e})}function F(e){if(!("object"==typeof e&&e.RTCPeerConnection))return;let t=e.RTCPeerConnection.prototype.createOffer;e.RTCPeerConnection.prototype.createOffer=function(){return this.setParametersPromises&&this.setParametersPromises.length?Promise.all(this.setParametersPromises).then(()=>t.apply(this,arguments)).finally(()=>{this.setParametersPromises=[]}):t.apply(this,arguments)}}function N(e){if(!("object"==typeof e&&e.RTCPeerConnection))return;let t=e.RTCPeerConnection.prototype.createAnswer;e.RTCPeerConnection.prototype.createAnswer=function(){return this.setParametersPromises&&this.setParametersPromises.length?Promise.all(this.setParametersPromises).then(()=>t.apply(this,arguments)).finally(()=>{this.setParametersPromises=[]}):t.apply(this,arguments)}}"use strict";e(E,"shimOnTrack",()=>I),e(E,"shimPeerConnection",()=>M),e(E,"shimSenderGetStats",()=>O),e(E,"shimReceiverGetStats",()=>L),e(E,"shimRemoveStream",()=>A),e(E,"shimRTCDataChannel",()=>j),e(E,"shimAddTransceiver",()=>B),e(E,"shimGetParameters",()=>U),e(E,"shimCreateOffer",()=>F),e(E,"shimCreateAnswer",()=>N),e(E,"shimGetUserMedia",()=>x),e(E,"shimGetDisplayMedia",()=>D);var z={};function $(e){if("object"==typeof e&&e.RTCPeerConnection){if("getLocalStreams"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.getLocalStreams=function(){return this._localStreams||(this._localStreams=[]),this._localStreams}),!("addStream"in e.RTCPeerConnection.prototype)){let t=e.RTCPeerConnection.prototype.addTrack;e.RTCPeerConnection.prototype.addStream=function(e){this._localStreams||(this._localStreams=[]),this._localStreams.includes(e)||this._localStreams.push(e),e.getAudioTracks().forEach(n=>t.call(this,n,e)),e.getVideoTracks().forEach(n=>t.call(this,n,e))},e.RTCPeerConnection.prototype.addTrack=function(e,...n){return n&&n.forEach(e=>{this._localStreams?this._localStreams.includes(e)||this._localStreams.push(e):this._localStreams=[e]}),t.apply(this,arguments)}}"removeStream"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.removeStream=function(e){this._localStreams||(this._localStreams=[]);let t=this._localStreams.indexOf(e);if(-1===t)return;this._localStreams.splice(t,1);let n=e.getTracks();this.getSenders().forEach(e=>{n.includes(e.track)&&this.removeTrack(e)})})}}function V(e){if("object"==typeof e&&e.RTCPeerConnection&&("getRemoteStreams"in e.RTCPeerConnection.prototype||(e.RTCPeerConnection.prototype.getRemoteStreams=function(){return this._remoteStreams?this._remoteStreams:[]}),!("onaddstream"in e.RTCPeerConnection.prototype))){Object.defineProperty(e.RTCPeerConnection.prototype,"onaddstream",{get(){return this._onaddstream},set(e){this._onaddstream&&(this.removeEventListener("addstream",this._onaddstream),this.removeEventListener("track",this._onaddstreampoly)),this.addEventListener("addstream",this._onaddstream=e),this.addEventListener("track",this._onaddstreampoly=e=>{e.streams.forEach(e=>{if(this._remoteStreams||(this._remoteStreams=[]),this._remoteStreams.includes(e))return;this._remoteStreams.push(e);let t=new Event("addstream");t.stream=e,this.dispatchEvent(t)})})}});let t=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(){let e=this;return this._onaddstreampoly||this.addEventListener("track",this._onaddstreampoly=function(t){t.streams.forEach(t=>{if(e._remoteStreams||(e._remoteStreams=[]),e._remoteStreams.indexOf(t)>=0)return;e._remoteStreams.push(t);let n=new Event("addstream");n.stream=t,e.dispatchEvent(n)})}),t.apply(e,arguments)}}}function G(e){if("object"!=typeof e||!e.RTCPeerConnection)return;let t=e.RTCPeerConnection.prototype,n=t.createOffer,r=t.createAnswer,i=t.setLocalDescription,s=t.setRemoteDescription,o=t.addIceCandidate;t.createOffer=function(e,t){let r=arguments.length>=2?arguments[2]:arguments[0],i=n.apply(this,[r]);return t?(i.then(e,t),Promise.resolve()):i},t.createAnswer=function(e,t){let n=arguments.length>=2?arguments[2]:arguments[0],i=r.apply(this,[n]);return t?(i.then(e,t),Promise.resolve()):i};let a=function(e,t,n){let r=i.apply(this,[e]);return n?(r.then(t,n),Promise.resolve()):r};t.setLocalDescription=a,t.setRemoteDescription=a=function(e,t,n){let r=s.apply(this,[e]);return n?(r.then(t,n),Promise.resolve()):r},t.addIceCandidate=function(e,t,n){let r=o.apply(this,[e]);return n?(r.then(t,n),Promise.resolve()):r}}function J(e){let t=e&&e.navigator;if(t.mediaDevices&&t.mediaDevices.getUserMedia){let e=t.mediaDevices,n=e.getUserMedia.bind(e);t.mediaDevices.getUserMedia=e=>n(W(e))}!t.getUserMedia&&t.mediaDevices&&t.mediaDevices.getUserMedia&&(t.getUserMedia=(function(e,n,r){t.mediaDevices.getUserMedia(e).then(n,r)}).bind(t))}function W(e){return e&&void 0!==e.video?Object.assign({},e,{video:function e(t){return _(t)?Object.keys(t).reduce(function(n,r){let i=_(t[r]),s=i?e(t[r]):t[r],o=i&&!Object.keys(s).length;return void 0===s||o?n:Object.assign(n,{[r]:s})},{}):t}(e.video)}):e}function Y(e){if(!e.RTCPeerConnection)return;let t=e.RTCPeerConnection;e.RTCPeerConnection=function(e,n){if(e&&e.iceServers){let t=[];for(let n=0;n<e.iceServers.length;n++){let r=e.iceServers[n];void 0===r.urls&&r.url?(m("RTCIceServer.url","RTCIceServer.urls"),(r=JSON.parse(JSON.stringify(r))).urls=r.url,delete r.url,t.push(r)):t.push(e.iceServers[n])}e.iceServers=t}return new t(e,n)},e.RTCPeerConnection.prototype=t.prototype,"generateCertificate"in t&&Object.defineProperty(e.RTCPeerConnection,"generateCertificate",{get:()=>t.generateCertificate})}function H(e){"object"==typeof e&&e.RTCTrackEvent&&"receiver"in e.RTCTrackEvent.prototype&&!("transceiver"in e.RTCTrackEvent.prototype)&&Object.defineProperty(e.RTCTrackEvent.prototype,"transceiver",{get(){return{receiver:this.receiver}}})}function K(e){let t=e.RTCPeerConnection.prototype.createOffer;e.RTCPeerConnection.prototype.createOffer=function(e){if(e){void 0!==e.offerToReceiveAudio&&(e.offerToReceiveAudio=!!e.offerToReceiveAudio);let t=this.getTransceivers().find(e=>"audio"===e.receiver.track.kind);!1===e.offerToReceiveAudio&&t?"sendrecv"===t.direction?t.setDirection?t.setDirection("sendonly"):t.direction="sendonly":"recvonly"===t.direction&&(t.setDirection?t.setDirection("inactive"):t.direction="inactive"):!0!==e.offerToReceiveAudio||t||this.addTransceiver("audio",{direction:"recvonly"}),void 0!==e.offerToReceiveVideo&&(e.offerToReceiveVideo=!!e.offerToReceiveVideo);let n=this.getTransceivers().find(e=>"video"===e.receiver.track.kind);!1===e.offerToReceiveVideo&&n?"sendrecv"===n.direction?n.setDirection?n.setDirection("sendonly"):n.direction="sendonly":"recvonly"===n.direction&&(n.setDirection?n.setDirection("inactive"):n.direction="inactive"):!0!==e.offerToReceiveVideo||n||this.addTransceiver("video",{direction:"recvonly"})}return t.apply(this,arguments)}}function X(e){"object"!=typeof e||e.AudioContext||(e.AudioContext=e.webkitAudioContext)}e(z,"shimLocalStreamsAPI",()=>$),e(z,"shimRemoteStreamsAPI",()=>V),e(z,"shimCallbacksAPI",()=>G),e(z,"shimGetUserMedia",()=>J),e(z,"shimConstraints",()=>W),e(z,"shimRTCIceServerUrls",()=>Y),e(z,"shimTrackEventTransceiver",()=>H),e(z,"shimCreateOfferLegacy",()=>K),e(z,"shimAudioContext",()=>X);var Q={};"use strict";e(Q,"shimRTCIceCandidate",()=>ee),e(Q,"shimRTCIceCandidateRelayProtocol",()=>et),e(Q,"shimMaxMessageSize",()=>en),e(Q,"shimSendThrowTypeError",()=>er),e(Q,"shimConnectionState",()=>ei),e(Q,"removeExtmapAllowMixed",()=>es),e(Q,"shimAddIceCandidateNullOrEmpty",()=>eo),e(Q,"shimParameterlessSetLocalDescription",()=>ea);var q={};"use strict";let Z={};function ee(e){if(!e.RTCIceCandidate||e.RTCIceCandidate&&"foundation"in e.RTCIceCandidate.prototype)return;let n=e.RTCIceCandidate;e.RTCIceCandidate=function(e){if("object"==typeof e&&e.candidate&&0===e.candidate.indexOf("a=")&&((e=JSON.parse(JSON.stringify(e))).candidate=e.candidate.substring(2)),e.candidate&&e.candidate.length){let r=new n(e),i=t(q).parseCandidate(e.candidate);for(let e in i)e in r||Object.defineProperty(r,e,{value:i[e]});return r.toJSON=function(){return{candidate:r.candidate,sdpMid:r.sdpMid,sdpMLineIndex:r.sdpMLineIndex,usernameFragment:r.usernameFragment}},r}return new n(e)},e.RTCIceCandidate.prototype=n.prototype,l(e,"icecandidate",t=>(t.candidate&&Object.defineProperty(t,"candidate",{value:new e.RTCIceCandidate(t.candidate),writable:"false"}),t))}function et(e){!e.RTCIceCandidate||e.RTCIceCandidate&&"relayProtocol"in e.RTCIceCandidate.prototype||l(e,"icecandidate",e=>{if(e.candidate){let n=t(q).parseCandidate(e.candidate.candidate);"relay"===n.type&&(e.candidate.relayProtocol=({0:"tls",1:"tcp",2:"udp"})[n.priority>>24])}return e})}function en(e,n){if(!e.RTCPeerConnection)return;"sctp"in e.RTCPeerConnection.prototype||Object.defineProperty(e.RTCPeerConnection.prototype,"sctp",{get(){return void 0===this._sctp?null:this._sctp}});let r=function(e){if(!e||!e.sdp)return!1;let n=t(q).splitSections(e.sdp);return n.shift(),n.some(e=>{let n=t(q).parseMLine(e);return n&&"application"===n.kind&&-1!==n.protocol.indexOf("SCTP")})},i=function(e){let t=e.sdp.match(/mozilla...THIS_IS_SDPARTA-(\d+)/);if(null===t||t.length<2)return -1;let n=parseInt(t[1],10);return n!=n?-1:n},s=function(e){let t=65536;return"firefox"===n.browser&&(t=n.version<57?-1===e?16384:0x7ffffff5:n.version<60?57===n.version?65535:65536:0x7ffffff5),t},o=function(e,r){let i=65536;"firefox"===n.browser&&57===n.version&&(i=65535);let s=t(q).matchPrefix(e.sdp,"a=max-message-size:");return s.length>0?i=parseInt(s[0].substring(19),10):"firefox"===n.browser&&-1!==r&&(i=0x7ffffff5),i},a=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(){if(this._sctp=null,"chrome"===n.browser&&n.version>=76){let{sdpSemantics:e}=this.getConfiguration();"plan-b"===e&&Object.defineProperty(this,"sctp",{get(){return void 0===this._sctp?null:this._sctp},enumerable:!0,configurable:!0})}if(r(arguments[0])){let e,t=i(arguments[0]),n=s(t),r=o(arguments[0],t);e=0===n&&0===r?Number.POSITIVE_INFINITY:0===n||0===r?Math.max(n,r):Math.min(n,r);let a={};Object.defineProperty(a,"maxMessageSize",{get:()=>e}),this._sctp=a}return a.apply(this,arguments)}}function er(e){if(!(e.RTCPeerConnection&&"createDataChannel"in e.RTCPeerConnection.prototype))return;function t(e,t){let n=e.send;e.send=function(){let r=arguments[0],i=r.length||r.size||r.byteLength;if("open"===e.readyState&&t.sctp&&i>t.sctp.maxMessageSize)throw TypeError("Message too large (can send a maximum of "+t.sctp.maxMessageSize+" bytes)");return n.apply(e,arguments)}}let n=e.RTCPeerConnection.prototype.createDataChannel;e.RTCPeerConnection.prototype.createDataChannel=function(){let e=n.apply(this,arguments);return t(e,this),e},l(e,"datachannel",e=>(t(e.channel,e.target),e))}function ei(e){if(!e.RTCPeerConnection||"connectionState"in e.RTCPeerConnection.prototype)return;let t=e.RTCPeerConnection.prototype;Object.defineProperty(t,"connectionState",{get(){return({completed:"connected",checking:"connecting"})[this.iceConnectionState]||this.iceConnectionState},enumerable:!0,configurable:!0}),Object.defineProperty(t,"onconnectionstatechange",{get(){return this._onconnectionstatechange||null},set(e){this._onconnectionstatechange&&(this.removeEventListener("connectionstatechange",this._onconnectionstatechange),delete this._onconnectionstatechange),e&&this.addEventListener("connectionstatechange",this._onconnectionstatechange=e)},enumerable:!0,configurable:!0}),["setLocalDescription","setRemoteDescription"].forEach(e=>{let n=t[e];t[e]=function(){return this._connectionstatechangepoly||(this._connectionstatechangepoly=e=>{let t=e.target;if(t._lastConnectionState!==t.connectionState){t._lastConnectionState=t.connectionState;let n=new Event("connectionstatechange",e);t.dispatchEvent(n)}return e},this.addEventListener("iceconnectionstatechange",this._connectionstatechangepoly)),n.apply(this,arguments)}})}function es(e,t){if(!e.RTCPeerConnection||"chrome"===t.browser&&t.version>=71||"safari"===t.browser&&t.version>=605)return;let n=e.RTCPeerConnection.prototype.setRemoteDescription;e.RTCPeerConnection.prototype.setRemoteDescription=function(t){if(t&&t.sdp&&-1!==t.sdp.indexOf("\na=extmap-allow-mixed")){let n=t.sdp.split("\n").filter(e=>"a=extmap-allow-mixed"!==e.trim()).join("\n");e.RTCSessionDescription&&t instanceof e.RTCSessionDescription?arguments[0]=new e.RTCSessionDescription({type:t.type,sdp:n}):t.sdp=n}return n.apply(this,arguments)}}function eo(e,t){if(!(e.RTCPeerConnection&&e.RTCPeerConnection.prototype))return;let n=e.RTCPeerConnection.prototype.addIceCandidate;n&&0!==n.length&&(e.RTCPeerConnection.prototype.addIceCandidate=function(){return arguments[0]?("chrome"===t.browser&&t.version<78||"firefox"===t.browser&&t.version<68||"safari"===t.browser)&&arguments[0]&&""===arguments[0].candidate?Promise.resolve():n.apply(this,arguments):(arguments[1]&&arguments[1].apply(null),Promise.resolve())})}function ea(e,t){if(!(e.RTCPeerConnection&&e.RTCPeerConnection.prototype))return;let n=e.RTCPeerConnection.prototype.setLocalDescription;n&&0!==n.length&&(e.RTCPeerConnection.prototype.setLocalDescription=function(){let e=arguments[0]||{};if("object"!=typeof e||e.type&&e.sdp)return n.apply(this,arguments);if(!(e={type:e.type,sdp:e.sdp}).type)switch(this.signalingState){case"stable":case"have-local-offer":case"have-remote-pranswer":e.type="offer";break;default:e.type="answer"}return e.sdp||"offer"!==e.type&&"answer"!==e.type?n.apply(this,[e]):("offer"===e.type?this.createOffer:this.createAnswer).apply(this).then(e=>n.apply(this,[e]))})}"use strict";Z.generateIdentifier=function(){return Math.random().toString(36).substring(2,12)},Z.localCName=Z.generateIdentifier(),Z.splitLines=function(e){return e.trim().split("\n").map(e=>e.trim())},Z.splitSections=function(e){return e.split("\nm=").map((e,t)=>(t>0?"m="+e:e).trim()+"\r\n")},Z.getDescription=function(e){let t=Z.splitSections(e);return t&&t[0]},Z.getMediaSections=function(e){let t=Z.splitSections(e);return t.shift(),t},Z.matchPrefix=function(e,t){return Z.splitLines(e).filter(e=>0===e.indexOf(t))},Z.parseCandidate=function(e){let t,n={foundation:(t=0===e.indexOf("a=candidate:")?e.substring(12).split(" "):e.substring(10).split(" "))[0],component:{1:"rtp",2:"rtcp"}[t[1]]||t[1],protocol:t[2].toLowerCase(),priority:parseInt(t[3],10),ip:t[4],address:t[4],port:parseInt(t[5],10),type:t[7]};for(let e=8;e<t.length;e+=2)switch(t[e]){case"raddr":n.relatedAddress=t[e+1];break;case"rport":n.relatedPort=parseInt(t[e+1],10);break;case"tcptype":n.tcpType=t[e+1];break;case"ufrag":n.ufrag=t[e+1],n.usernameFragment=t[e+1];break;default:void 0===n[t[e]]&&(n[t[e]]=t[e+1])}return n},Z.writeCandidate=function(e){let t=[];t.push(e.foundation);let n=e.component;"rtp"===n?t.push(1):"rtcp"===n?t.push(2):t.push(n),t.push(e.protocol.toUpperCase()),t.push(e.priority),t.push(e.address||e.ip),t.push(e.port);let r=e.type;return t.push("typ"),t.push(r),"host"!==r&&e.relatedAddress&&e.relatedPort&&(t.push("raddr"),t.push(e.relatedAddress),t.push("rport"),t.push(e.relatedPort)),e.tcpType&&"tcp"===e.protocol.toLowerCase()&&(t.push("tcptype"),t.push(e.tcpType)),(e.usernameFragment||e.ufrag)&&(t.push("ufrag"),t.push(e.usernameFragment||e.ufrag)),"candidate:"+t.join(" ")},Z.parseIceOptions=function(e){return e.substring(14).split(" ")},Z.parseRtpMap=function(e){let t=e.substring(9).split(" "),n={payloadType:parseInt(t.shift(),10)};return n.name=(t=t[0].split("/"))[0],n.clockRate=parseInt(t[1],10),n.channels=3===t.length?parseInt(t[2],10):1,n.numChannels=n.channels,n},Z.writeRtpMap=function(e){let t=e.payloadType;void 0!==e.preferredPayloadType&&(t=e.preferredPayloadType);let n=e.channels||e.numChannels||1;return"a=rtpmap:"+t+" "+e.name+"/"+e.clockRate+(1!==n?"/"+n:"")+"\r\n"},Z.parseExtmap=function(e){let t=e.substring(9).split(" ");return{id:parseInt(t[0],10),direction:t[0].indexOf("/")>0?t[0].split("/")[1]:"sendrecv",uri:t[1],attributes:t.slice(2).join(" ")}},Z.writeExtmap=function(e){return"a=extmap:"+(e.id||e.preferredId)+(e.direction&&"sendrecv"!==e.direction?"/"+e.direction:"")+" "+e.uri+(e.attributes?" "+e.attributes:"")+"\r\n"},Z.parseFmtp=function(e){let t,n={},r=e.substring(e.indexOf(" ")+1).split(";");for(let e=0;e<r.length;e++)n[(t=r[e].trim().split("="))[0].trim()]=t[1];return n},Z.writeFmtp=function(e){let t="",n=e.payloadType;if(void 0!==e.preferredPayloadType&&(n=e.preferredPayloadType),e.parameters&&Object.keys(e.parameters).length){let r=[];Object.keys(e.parameters).forEach(t=>{void 0!==e.parameters[t]?r.push(t+"="+e.parameters[t]):r.push(t)}),t+="a=fmtp:"+n+" "+r.join(";")+"\r\n"}return t},Z.parseRtcpFb=function(e){let t=e.substring(e.indexOf(" ")+1).split(" ");return{type:t.shift(),parameter:t.join(" ")}},Z.writeRtcpFb=function(e){let t="",n=e.payloadType;return void 0!==e.preferredPayloadType&&(n=e.preferredPayloadType),e.rtcpFeedback&&e.rtcpFeedback.length&&e.rtcpFeedback.forEach(e=>{t+="a=rtcp-fb:"+n+" "+e.type+(e.parameter&&e.parameter.length?" "+e.parameter:"")+"\r\n"}),t},Z.parseSsrcMedia=function(e){let t=e.indexOf(" "),n={ssrc:parseInt(e.substring(7,t),10)},r=e.indexOf(":",t);return r>-1?(n.attribute=e.substring(t+1,r),n.value=e.substring(r+1)):n.attribute=e.substring(t+1),n},Z.parseSsrcGroup=function(e){let t=e.substring(13).split(" ");return{semantics:t.shift(),ssrcs:t.map(e=>parseInt(e,10))}},Z.getMid=function(e){let t=Z.matchPrefix(e,"a=mid:")[0];if(t)return t.substring(6)},Z.parseFingerprint=function(e){let t=e.substring(14).split(" ");return{algorithm:t[0].toLowerCase(),value:t[1].toUpperCase()}},Z.getDtlsParameters=function(e,t){return{role:"auto",fingerprints:Z.matchPrefix(e+t,"a=fingerprint:").map(Z.parseFingerprint)}},Z.writeDtlsParameters=function(e,t){let n="a=setup:"+t+"\r\n";return e.fingerprints.forEach(e=>{n+="a=fingerprint:"+e.algorithm+" "+e.value+"\r\n"}),n},Z.parseCryptoLine=function(e){let t=e.substring(9).split(" ");return{tag:parseInt(t[0],10),cryptoSuite:t[1],keyParams:t[2],sessionParams:t.slice(3)}},Z.writeCryptoLine=function(e){return"a=crypto:"+e.tag+" "+e.cryptoSuite+" "+("object"==typeof e.keyParams?Z.writeCryptoKeyParams(e.keyParams):e.keyParams)+(e.sessionParams?" "+e.sessionParams.join(" "):"")+"\r\n"},Z.parseCryptoKeyParams=function(e){if(0!==e.indexOf("inline:"))return null;let t=e.substring(7).split("|");return{keyMethod:"inline",keySalt:t[0],lifeTime:t[1],mkiValue:t[2]?t[2].split(":")[0]:void 0,mkiLength:t[2]?t[2].split(":")[1]:void 0}},Z.writeCryptoKeyParams=function(e){return e.keyMethod+":"+e.keySalt+(e.lifeTime?"|"+e.lifeTime:"")+(e.mkiValue&&e.mkiLength?"|"+e.mkiValue+":"+e.mkiLength:"")},Z.getCryptoParameters=function(e,t){return Z.matchPrefix(e+t,"a=crypto:").map(Z.parseCryptoLine)},Z.getIceParameters=function(e,t){let n=Z.matchPrefix(e+t,"a=ice-ufrag:")[0],r=Z.matchPrefix(e+t,"a=ice-pwd:")[0];return n&&r?{usernameFragment:n.substring(12),password:r.substring(10)}:null},Z.writeIceParameters=function(e){let t="a=ice-ufrag:"+e.usernameFragment+"\r\na=ice-pwd:"+e.password+"\r\n";return e.iceLite&&(t+="a=ice-lite\r\n"),t},Z.parseRtpParameters=function(e){let t={codecs:[],headerExtensions:[],fecMechanisms:[],rtcp:[]},n=Z.splitLines(e)[0].split(" ");t.profile=n[2];for(let r=3;r<n.length;r++){let i=n[r],s=Z.matchPrefix(e,"a=rtpmap:"+i+" ")[0];if(s){let n=Z.parseRtpMap(s),r=Z.matchPrefix(e,"a=fmtp:"+i+" ");switch(n.parameters=r.length?Z.parseFmtp(r[0]):{},n.rtcpFeedback=Z.matchPrefix(e,"a=rtcp-fb:"+i+" ").map(Z.parseRtcpFb),t.codecs.push(n),n.name.toUpperCase()){case"RED":case"ULPFEC":t.fecMechanisms.push(n.name.toUpperCase())}}}Z.matchPrefix(e,"a=extmap:").forEach(e=>{t.headerExtensions.push(Z.parseExtmap(e))});let r=Z.matchPrefix(e,"a=rtcp-fb:* ").map(Z.parseRtcpFb);return t.codecs.forEach(e=>{r.forEach(t=>{e.rtcpFeedback.find(e=>e.type===t.type&&e.parameter===t.parameter)||e.rtcpFeedback.push(t)})}),t},Z.writeRtpDescription=function(e,t){let n="";n+="m="+e+" ",n+=t.codecs.length>0?"9":"0",n+=" "+(t.profile||"UDP/TLS/RTP/SAVPF")+" ",n+=t.codecs.map(e=>void 0!==e.preferredPayloadType?e.preferredPayloadType:e.payloadType).join(" ")+"\r\n",n+="c=IN IP4 0.0.0.0\r\n",n+="a=rtcp:9 IN IP4 0.0.0.0\r\n",t.codecs.forEach(e=>{n+=Z.writeRtpMap(e),n+=Z.writeFmtp(e),n+=Z.writeRtcpFb(e)});let r=0;return t.codecs.forEach(e=>{e.maxptime>r&&(r=e.maxptime)}),r>0&&(n+="a=maxptime:"+r+"\r\n"),t.headerExtensions&&t.headerExtensions.forEach(e=>{n+=Z.writeExtmap(e)}),n},Z.parseRtpEncodingParameters=function(e){let t,n=[],r=Z.parseRtpParameters(e),i=-1!==r.fecMechanisms.indexOf("RED"),s=-1!==r.fecMechanisms.indexOf("ULPFEC"),o=Z.matchPrefix(e,"a=ssrc:").map(e=>Z.parseSsrcMedia(e)).filter(e=>"cname"===e.attribute),a=o.length>0&&o[0].ssrc,c=Z.matchPrefix(e,"a=ssrc-group:FID").map(e=>e.substring(17).split(" ").map(e=>parseInt(e,10)));c.length>0&&c[0].length>1&&c[0][0]===a&&(t=c[0][1]),r.codecs.forEach(e=>{if("RTX"===e.name.toUpperCase()&&e.parameters.apt){let r={ssrc:a,codecPayloadType:parseInt(e.parameters.apt,10)};a&&t&&(r.rtx={ssrc:t}),n.push(r),i&&((r=JSON.parse(JSON.stringify(r))).fec={ssrc:a,mechanism:s?"red+ulpfec":"red"},n.push(r))}}),0===n.length&&a&&n.push({ssrc:a});let p=Z.matchPrefix(e,"b=");return p.length&&(p=0===p[0].indexOf("b=TIAS:")?parseInt(p[0].substring(7),10):0===p[0].indexOf("b=AS:")?950*parseInt(p[0].substring(5),10)-16e3:void 0,n.forEach(e=>{e.maxBitrate=p})),n},Z.parseRtcpParameters=function(e){let t={},n=Z.matchPrefix(e,"a=ssrc:").map(e=>Z.parseSsrcMedia(e)).filter(e=>"cname"===e.attribute)[0];n&&(t.cname=n.value,t.ssrc=n.ssrc);let r=Z.matchPrefix(e,"a=rtcp-rsize");return t.reducedSize=r.length>0,t.compound=0===r.length,t.mux=Z.matchPrefix(e,"a=rtcp-mux").length>0,t},Z.writeRtcpParameters=function(e){let t="";return e.reducedSize&&(t+="a=rtcp-rsize\r\n"),e.mux&&(t+="a=rtcp-mux\r\n"),void 0!==e.ssrc&&e.cname&&(t+="a=ssrc:"+e.ssrc+" cname:"+e.cname+"\r\n"),t},Z.parseMsid=function(e){let t,n=Z.matchPrefix(e,"a=msid:");if(1===n.length)return{stream:(t=n[0].substring(7).split(" "))[0],track:t[1]};let r=Z.matchPrefix(e,"a=ssrc:").map(e=>Z.parseSsrcMedia(e)).filter(e=>"msid"===e.attribute);if(r.length>0)return{stream:(t=r[0].value.split(" "))[0],track:t[1]}},Z.parseSctpDescription=function(e){let t,n=Z.parseMLine(e),r=Z.matchPrefix(e,"a=max-message-size:");r.length>0&&(t=parseInt(r[0].substring(19),10)),isNaN(t)&&(t=65536);let i=Z.matchPrefix(e,"a=sctp-port:");if(i.length>0)return{port:parseInt(i[0].substring(12),10),protocol:n.fmt,maxMessageSize:t};let s=Z.matchPrefix(e,"a=sctpmap:");if(s.length>0){let e=s[0].substring(10).split(" ");return{port:parseInt(e[0],10),protocol:e[1],maxMessageSize:t}}},Z.writeSctpDescription=function(e,t){let n=[];return n="DTLS/SCTP"!==e.protocol?["m="+e.kind+" 9 "+e.protocol+" "+t.protocol+"\r\n","c=IN IP4 0.0.0.0\r\n","a=sctp-port:"+t.port+"\r\n"]:["m="+e.kind+" 9 "+e.protocol+" "+t.port+"\r\n","c=IN IP4 0.0.0.0\r\n","a=sctpmap:"+t.port+" "+t.protocol+" 65535\r\n"],void 0!==t.maxMessageSize&&n.push("a=max-message-size:"+t.maxMessageSize+"\r\n"),n.join("")},Z.generateSessionId=function(){return Math.random().toString().substr(2,22)},Z.writeSessionBoilerplate=function(e,t,n){return"v=0\r\no="+(n||"thisisadapterortc")+" "+(e||Z.generateSessionId())+" "+(void 0!==t?t:2)+" IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\n"},Z.getDirection=function(e,t){let n=Z.splitLines(e);for(let e=0;e<n.length;e++)switch(n[e]){case"a=sendrecv":case"a=sendonly":case"a=recvonly":case"a=inactive":return n[e].substring(2)}return t?Z.getDirection(t):"sendrecv"},Z.getKind=function(e){return Z.splitLines(e)[0].split(" ")[0].substring(2)},Z.isRejected=function(e){return"0"===e.split(" ",2)[1]},Z.parseMLine=function(e){let t=Z.splitLines(e)[0].substring(2).split(" ");return{kind:t[0],port:parseInt(t[1],10),protocol:t[2],fmt:t.slice(3).join(" ")}},Z.parseOLine=function(e){let t=Z.matchPrefix(e,"o=")[0].substring(2).split(" ");return{username:t[0],sessionId:t[1],sessionVersion:parseInt(t[2],10),netType:t[3],addressType:t[4],address:t[5]}},Z.isValidSDP=function(e){if("string"!=typeof e||0===e.length)return!1;let t=Z.splitLines(e);for(let e=0;e<t.length;e++)if(t[e].length<2||"="!==t[e].charAt(1))return!1;return!0},q=Z;let ec=function({window:e}={},t={shimChrome:!0,shimFirefox:!0,shimSafari:!0}){let n=function(e){let t={browser:null,version:null};if(void 0===e||!e.navigator||!e.navigator.userAgent)return t.browser="Not a browser.",t;let{navigator:n}=e;if(n.userAgentData&&n.userAgentData.brands){let e=n.userAgentData.brands.find(e=>"Chromium"===e.brand);if(e)return{browser:"chrome",version:parseInt(e.version,10)}}return n.mozGetUserMedia?(t.browser="firefox",t.version=d(n.userAgent,/Firefox\/(\d+)\./,1)):n.webkitGetUserMedia||!1===e.isSecureContext&&e.webkitRTCPeerConnection?(t.browser="chrome",t.version=d(n.userAgent,/Chrom(e|ium)\/(\d+)\./,2)):e.RTCPeerConnection&&n.userAgent.match(/AppleWebKit\/(\d+)\./)?(t.browser="safari",t.version=d(n.userAgent,/AppleWebKit\/(\d+)\./,1),t.supportsUnifiedPlan=e.RTCRtpTransceiver&&"currentDirection"in e.RTCRtpTransceiver.prototype):t.browser="Not a supported browser.",t}(e),r={browserDetails:n,commonShim:Q,extractVersion:d,disableLog:h,disableWarnings:u,sdp:q};switch(n.browser){case"chrome":if(!y||!y.shimPeerConnection||!t.shimChrome){f("Chrome shim is not included in this adapter release.");break}if(null===n.version){f("Chrome shim can not determine version, not shimming.");break}f("adapter.js shimming chrome."),r.browserShim=y,eo(e,n),ea(e,n),y.shimGetUserMedia(e,n),y.shimMediaStream(e,n),y.shimPeerConnection(e,n),y.shimOnTrack(e,n),y.shimAddTrackRemoveTrack(e,n),y.shimGetSendersWithDtmf(e,n),y.shimSenderReceiverGetStats(e,n),y.fixNegotiationNeeded(e,n),ee(e,n),et(e,n),ei(e,n),en(e,n),er(e,n),es(e,n);break;case"firefox":if(!E||!E.shimPeerConnection||!t.shimFirefox){f("Firefox shim is not included in this adapter release.");break}f("adapter.js shimming firefox."),r.browserShim=E,eo(e,n),ea(e,n),E.shimGetUserMedia(e,n),E.shimPeerConnection(e,n),E.shimOnTrack(e,n),E.shimRemoveStream(e,n),E.shimSenderGetStats(e,n),E.shimReceiverGetStats(e,n),E.shimRTCDataChannel(e,n),E.shimAddTransceiver(e,n),E.shimGetParameters(e,n),E.shimCreateOffer(e,n),E.shimCreateAnswer(e,n),ee(e,n),ei(e,n),en(e,n),er(e,n);break;case"safari":if(!z||!t.shimSafari){f("Safari shim is not included in this adapter release.");break}f("adapter.js shimming safari."),r.browserShim=z,eo(e,n),ea(e,n),z.shimRTCIceServerUrls(e,n),z.shimCreateOfferLegacy(e,n),z.shimCallbacksAPI(e,n),z.shimLocalStreamsAPI(e,n),z.shimRemoteStreamsAPI(e,n),z.shimTrackEventTransceiver(e,n),z.shimGetUserMedia(e,n),z.shimAudioContext(e,n),ee(e,n),et(e,n),en(e,n),er(e,n),es(e,n);break;default:f("Unsupported browser!")}return r}({window:"undefined"==typeof window?void 0:window}),ep=ec.default||ec,ed=new class{isWebRTCSupported(){return"undefined"!=typeof RTCPeerConnection}isBrowserSupported(){let e=this.getBrowser(),t=this.getVersion();return!!this.supportedBrowsers.includes(e)&&("chrome"===e?t>=this.minChromeVersion:"firefox"===e?t>=this.minFirefoxVersion:"safari"===e&&!this.isIOS&&t>=this.minSafariVersion)}getBrowser(){return ep.browserDetails.browser}getVersion(){return ep.browserDetails.version||0}isUnifiedPlanSupported(){let e,t=this.getBrowser(),n=ep.browserDetails.version||0;if("chrome"===t&&n<this.minChromeVersion)return!1;if("firefox"===t&&n>=this.minFirefoxVersion)return!0;if(!window.RTCRtpTransceiver||!("currentDirection"in RTCRtpTransceiver.prototype))return!1;let r=!1;try{(e=new RTCPeerConnection).addTransceiver("audio"),r=!0}catch(e){}finally{e&&e.close()}return r}toString(){return`Supports:
+    browser:${this.getBrowser()}
+    version:${this.getVersion()}
+    isIOS:${this.isIOS}
+    isWebRTCSupported:${this.isWebRTCSupported()}
+    isBrowserSupported:${this.isBrowserSupported()}
+    isUnifiedPlanSupported:${this.isUnifiedPlanSupported()}`}constructor(){this.isIOS="undefined"!=typeof navigator&&["iPad","iPhone","iPod"].includes(navigator.platform),this.supportedBrowsers=["firefox","chrome","safari"],this.minFirefoxVersion=59,this.minChromeVersion=72,this.minSafariVersion=605}},el=e=>!e||/^[A-Za-z0-9]+(?:[ _-][A-Za-z0-9]+)*$/.test(e),eh=()=>Math.random().toString(36).slice(2),eu={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}],sdpSemantics:"unified-plan"},ef=new class extends n{noop(){}blobToArrayBuffer(e,t){let n=new FileReader;return n.onload=function(e){e.target&&t(e.target.result)},n.readAsArrayBuffer(e),n}binaryStringToArrayBuffer(e){let t=new Uint8Array(e.length);for(let n=0;n<e.length;n++)t[n]=255&e.charCodeAt(n);return t.buffer}isSecure(){return"https:"===location.protocol}constructor(...e){super(...e),this.CLOUD_HOST="0.peerjs.com",this.CLOUD_PORT=443,this.chunkedBrowsers={Chrome:1,chrome:1},this.defaultConfig=eu,this.browser=ed.getBrowser(),this.browserVersion=ed.getVersion(),this.pack=s,this.unpack=i,this.supports=function(){let e,t={browser:ed.isBrowserSupported(),webRTC:ed.isWebRTCSupported(),audioVideo:!1,data:!1,binaryBlob:!1,reliable:!1};if(!t.webRTC)return t;try{let n;e=new RTCPeerConnection(eu),t.audioVideo=!0;try{n=e.createDataChannel("_PEERJSTEST",{ordered:!0}),t.data=!0,t.reliable=!!n.ordered;try{n.binaryType="blob",t.binaryBlob=!ed.isIOS}catch(e){}}catch(e){}finally{n&&n.close()}}catch(e){}finally{e&&e.close()}return t}(),this.validateId=el,this.randomToken=eh}};"use strict";var em=new class{get logLevel(){return this._logLevel}set logLevel(e){this._logLevel=e}log(...e){this._logLevel>=3&&this._print(3,...e)}warn(...e){this._logLevel>=2&&this._print(2,...e)}error(...e){this._logLevel>=1&&this._print(1,...e)}setLogFunction(e){this._print=e}_print(e,...t){let n=["PeerJS: ",...t];for(let e in n)n[e]instanceof Error&&(n[e]="("+n[e].name+") "+n[e].message);e>=3?console.log(...n):e>=2?console.warn("WARNING",...n):e>=1&&console.error("ERROR",...n)}constructor(){this._logLevel=0}},e_={},eg=Object.prototype.hasOwnProperty,ey="~";function eC(){}function ev(e,t,n){this.fn=e,this.context=t,this.once=n||!1}function eb(e,t,n,r,i){if("function"!=typeof n)throw TypeError("The listener must be a function");var s=new ev(n,r||e,i),o=ey?ey+t:t;return e._events[o]?e._events[o].fn?e._events[o]=[e._events[o],s]:e._events[o].push(s):(e._events[o]=s,e._eventsCount++),e}function eT(e,t){0==--e._eventsCount?e._events=new eC:delete e._events[t]}function eS(){this._events=new eC,this._eventsCount=0}Object.create&&(eC.prototype=Object.create(null),new eC().__proto__||(ey=!1)),eS.prototype.eventNames=function(){var e,t,n=[];if(0===this._eventsCount)return n;for(t in e=this._events)eg.call(e,t)&&n.push(ey?t.slice(1):t);return Object.getOwnPropertySymbols?n.concat(Object.getOwnPropertySymbols(e)):n},eS.prototype.listeners=function(e){var t=ey?ey+e:e,n=this._events[t];if(!n)return[];if(n.fn)return[n.fn];for(var r=0,i=n.length,s=Array(i);r<i;r++)s[r]=n[r].fn;return s},eS.prototype.listenerCount=function(e){var t=ey?ey+e:e,n=this._events[t];return n?n.fn?1:n.length:0},eS.prototype.emit=function(e,t,n,r,i,s){var o=ey?ey+e:e;if(!this._events[o])return!1;var a,c,p=this._events[o],d=arguments.length;if(p.fn){switch(p.once&&this.removeListener(e,p.fn,void 0,!0),d){case 1:return p.fn.call(p.context),!0;case 2:return p.fn.call(p.context,t),!0;case 3:return p.fn.call(p.context,t,n),!0;case 4:return p.fn.call(p.context,t,n,r),!0;case 5:return p.fn.call(p.context,t,n,r,i),!0;case 6:return p.fn.call(p.context,t,n,r,i,s),!0}for(c=1,a=Array(d-1);c<d;c++)a[c-1]=arguments[c];p.fn.apply(p.context,a)}else{var l,h=p.length;for(c=0;c<h;c++)switch(p[c].once&&this.removeListener(e,p[c].fn,void 0,!0),d){case 1:p[c].fn.call(p[c].context);break;case 2:p[c].fn.call(p[c].context,t);break;case 3:p[c].fn.call(p[c].context,t,n);break;case 4:p[c].fn.call(p[c].context,t,n,r);break;default:if(!a)for(l=1,a=Array(d-1);l<d;l++)a[l-1]=arguments[l];p[c].fn.apply(p[c].context,a)}}return!0},eS.prototype.on=function(e,t,n){return eb(this,e,t,n,!1)},eS.prototype.once=function(e,t,n){return eb(this,e,t,n,!0)},eS.prototype.removeListener=function(e,t,n,r){var i=ey?ey+e:e;if(!this._events[i])return this;if(!t)return eT(this,i),this;var s=this._events[i];if(s.fn)s.fn!==t||r&&!s.once||n&&s.context!==n||eT(this,i);else{for(var o=0,a=[],c=s.length;o<c;o++)(s[o].fn!==t||r&&!s[o].once||n&&s[o].context!==n)&&a.push(s[o]);a.length?this._events[i]=1===a.length?a[0]:a:eT(this,i)}return this},eS.prototype.removeAllListeners=function(e){var t;return e?(t=ey?ey+e:e,this._events[t]&&eT(this,t)):(this._events=new eC,this._eventsCount=0),this},eS.prototype.off=eS.prototype.removeListener,eS.prototype.addListener=eS.prototype.on,eS.prefixed=ey,eS.EventEmitter=eS,e_=eS;var ek=function(e){return e.Data="data",e.Media="media",e}({}),eR=function(e){return e.BrowserIncompatible="browser-incompatible",e.Disconnected="disconnected",e.InvalidID="invalid-id",e.InvalidKey="invalid-key",e.Network="network",e.PeerUnavailable="peer-unavailable",e.SslUnavailable="ssl-unavailable",e.ServerError="server-error",e.SocketError="socket-error",e.SocketClosed="socket-closed",e.UnavailableID="unavailable-id",e.WebRTC="webrtc",e}({}),eP=function(e){return e.NegotiationFailed="negotiation-failed",e.ConnectionClosed="connection-closed",e}({}),ew=function(e){return e.NotOpenYet="not-open-yet",e.MessageToBig="message-too-big",e}({}),eE=function(e){return e.Binary="binary",e.BinaryUTF8="binary-utf8",e.JSON="json",e.None="raw",e}({}),ex=function(e){return e.Message="message",e.Disconnected="disconnected",e.Error="error",e.Close="close",e}({}),eD=function(e){return e.Heartbeat="HEARTBEAT",e.Candidate="CANDIDATE",e.Offer="OFFER",e.Answer="ANSWER",e.Open="OPEN",e.Error="ERROR",e.IdTaken="ID-TAKEN",e.InvalidKey="INVALID-KEY",e.Leave="LEAVE",e.Expire="EXPIRE",e}({});let eI="1.5.5";class eM extends e_.EventEmitter{start(e,t){this._id=e;let n=`${this._baseUrl}&id=${e}&token=${t}`;!this._socket&&this._disconnected&&(this._socket=new WebSocket(n+"&version="+eI),this._disconnected=!1,this._socket.onmessage=e=>{let t;try{t=JSON.parse(e.data),em.log("Server message received:",t)}catch(t){em.log("Invalid server message",e.data);return}this.emit(ex.Message,t)},this._socket.onclose=e=>{this._disconnected||(em.log("Socket closed.",e),this._cleanup(),this._disconnected=!0,this.emit(ex.Disconnected))},this._socket.onopen=()=>{this._disconnected||(this._sendQueuedMessages(),em.log("Socket open"),this._scheduleHeartbeat())})}_scheduleHeartbeat(){this._wsPingTimer=setTimeout(()=>{this._sendHeartbeat()},this.pingInterval)}_sendHeartbeat(){if(!this._wsOpen())return void em.log("Cannot send heartbeat, because socket closed");let e=JSON.stringify({type:eD.Heartbeat});this._socket.send(e),this._scheduleHeartbeat()}_wsOpen(){return!!this._socket&&1===this._socket.readyState}_sendQueuedMessages(){let e=[...this._messagesQueue];for(let t of(this._messagesQueue=[],e))this.send(t)}send(e){if(this._disconnected)return;if(!this._id)return void this._messagesQueue.push(e);if(!e.type)return void this.emit(ex.Error,"Invalid message");if(!this._wsOpen())return;let t=JSON.stringify(e);this._socket.send(t)}close(){this._disconnected||(this._cleanup(),this._disconnected=!0)}_cleanup(){this._socket&&(this._socket.onopen=this._socket.onmessage=this._socket.onclose=null,this._socket.close(),this._socket=void 0),clearTimeout(this._wsPingTimer)}constructor(e,t,n,r,i,s=5e3){super(),this.pingInterval=s,this._disconnected=!0,this._messagesQueue=[],this._baseUrl=(e?"wss://":"ws://")+t+":"+n+r+"peerjs?key="+i}}class eO{startConnection(e){let t=this._startPeerConnection();if(this.connection.peerConnection=t,this.connection.type===ek.Media&&e._stream&&this._addTracksToConnection(e._stream,t),e.originator){let n=this.connection,r={ordered:!!e.reliable},i=t.createDataChannel(n.label,r);n._initializeDataChannel(i),this._makeOffer()}else this.handleSDP("OFFER",e.sdp)}_startPeerConnection(){em.log("Creating RTCPeerConnection.");let e=new RTCPeerConnection(this.connection.provider.options.config);return this._setupListeners(e),e}_setupListeners(e){let t=this.connection.peer,n=this.connection.connectionId,r=this.connection.type,i=this.connection.provider;em.log("Listening for ICE candidates."),e.onicecandidate=e=>{e.candidate&&e.candidate.candidate&&(em.log(`Received ICE candidates for ${t}:`,e.candidate),i.socket.send({type:eD.Candidate,payload:{candidate:e.candidate,type:r,connectionId:n},dst:t}))},e.oniceconnectionstatechange=()=>{switch(e.iceConnectionState){case"failed":em.log("iceConnectionState is failed, closing connections to "+t),this.connection.emitError(eP.NegotiationFailed,"Negotiation of connection to "+t+" failed."),this.connection.close();break;case"closed":em.log("iceConnectionState is closed, closing connections to "+t),this.connection.emitError(eP.ConnectionClosed,"Connection to "+t+" closed."),this.connection.close();break;case"disconnected":em.log("iceConnectionState changed to disconnected on the connection with "+t);break;case"completed":e.onicecandidate=()=>{}}this.connection.emit("iceStateChanged",e.iceConnectionState)},em.log("Listening for data channel"),e.ondatachannel=e=>{em.log("Received data channel");let r=e.channel;i.getConnection(t,n)._initializeDataChannel(r)},em.log("Listening for remote stream"),e.ontrack=e=>{em.log("Received remote stream");let r=e.streams[0],s=i.getConnection(t,n);s.type===ek.Media&&this._addStreamToMediaConnection(r,s)}}cleanup(){em.log("Cleaning up PeerConnection to "+this.connection.peer);let e=this.connection.peerConnection;if(!e)return;this.connection.peerConnection=null,e.onicecandidate=e.oniceconnectionstatechange=e.ondatachannel=e.ontrack=()=>{};let t="closed"!==e.signalingState,n=!1,r=this.connection.dataChannel;r&&(n=!!r.readyState&&"closed"!==r.readyState),(t||n)&&e.close()}async _makeOffer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let n=await e.createOffer(this.connection.options.constraints);em.log("Created offer."),this.connection.options.sdpTransform&&"function"==typeof this.connection.options.sdpTransform&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),em.log("Set localDescription:",n,`for:${this.connection.peer}`);let r={sdp:n,type:this.connection.type,connectionId:this.connection.connectionId,metadata:this.connection.metadata};if(this.connection.type===ek.Data){let e=this.connection;r={...r,label:e.label,reliable:e.reliable,serialization:e.serialization}}t.socket.send({type:eD.Offer,payload:r,dst:this.connection.peer})}catch(e){"OperationError: Failed to set local offer sdp: Called in wrong state: kHaveRemoteOffer"!=e&&(t.emitError(eR.WebRTC,e),em.log("Failed to setLocalDescription, ",e))}}catch(e){t.emitError(eR.WebRTC,e),em.log("Failed to createOffer, ",e)}}async _makeAnswer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let n=await e.createAnswer();em.log("Created answer."),this.connection.options.sdpTransform&&"function"==typeof this.connection.options.sdpTransform&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),em.log("Set localDescription:",n,`for:${this.connection.peer}`),t.socket.send({type:eD.Answer,payload:{sdp:n,type:this.connection.type,connectionId:this.connection.connectionId},dst:this.connection.peer})}catch(e){t.emitError(eR.WebRTC,e),em.log("Failed to setLocalDescription, ",e)}}catch(e){t.emitError(eR.WebRTC,e),em.log("Failed to create answer, ",e)}}async handleSDP(e,t){t=new RTCSessionDescription(t);let n=this.connection.peerConnection,r=this.connection.provider;em.log("Setting remote description",t);try{await n.setRemoteDescription(t),em.log(`Set remoteDescription:${e} for:${this.connection.peer}`),"OFFER"===e&&await this._makeAnswer()}catch(e){r.emitError(eR.WebRTC,e),em.log("Failed to setRemoteDescription, ",e)}}async handleCandidate(e){em.log("handleCandidate:",e);try{await this.connection.peerConnection.addIceCandidate(e),em.log(`Added ICE candidate for:${this.connection.peer}`)}catch(e){this.connection.provider.emitError(eR.WebRTC,e),em.log("Failed to handleCandidate, ",e)}}_addTracksToConnection(e,t){if(em.log(`add tracks from stream ${e.id} to peer connection`),!t.addTrack)return em.error("Your browser does't support RTCPeerConnection#addTrack. Ignored.");e.getTracks().forEach(n=>{t.addTrack(n,e)})}_addStreamToMediaConnection(e,t){em.log(`add stream ${e.id} to media connection ${t.connectionId}`),t.addStream(e)}constructor(e){this.connection=e}}class eL extends e_.EventEmitter{emitError(e,t){em.error("Error:",t),this.emit("error",new eA(`${e}`,t))}}class eA extends Error{constructor(e,t){"string"==typeof t?super(t):(super(),Object.assign(this,t)),this.type=e}}class ej extends eL{get open(){return this._open}constructor(e,t,n){super(),this.peer=e,this.provider=t,this.options=n,this._open=!1,this.metadata=n.metadata}}class eB extends ej{get type(){return ek.Media}get localStream(){return this._localStream}get remoteStream(){return this._remoteStream}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{em.log(`DC#${this.connectionId} dc connection success`),this.emit("willCloseOnRemote")},this.dataChannel.onclose=()=>{em.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}addStream(e){em.log("Receiving stream",e),this._remoteStream=e,super.emit("stream",e)}handleMessage(e){let t=e.type,n=e.payload;switch(e.type){case eD.Answer:this._negotiator.handleSDP(t,n.sdp),this._open=!0;break;case eD.Candidate:this._negotiator.handleCandidate(n.candidate);break;default:em.warn(`Unrecognized message type:${t} from peer:${this.peer}`)}}answer(e,t={}){if(this._localStream)return void em.warn("Local stream already exists on this MediaConnection. Are you answering a call twice?");for(let n of(this._localStream=e,t&&t.sdpTransform&&(this.options.sdpTransform=t.sdpTransform),this._negotiator.startConnection({...this.options._payload,_stream:e}),this.provider._getMessages(this.connectionId)))this.handleMessage(n);this._open=!0}close(){this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this._localStream=null,this._remoteStream=null,this.provider&&(this.provider._removeConnection(this),this.provider=null),this.options&&this.options._stream&&(this.options._stream=null),this.open&&(this._open=!1,super.emit("close"))}constructor(e,t,n){super(e,t,n),this._localStream=this.options._stream,this.connectionId=this.options.connectionId||eB.ID_PREFIX+ef.randomToken(),this._negotiator=new eO(this),this._localStream&&this._negotiator.startConnection({_stream:this._localStream,originator:!0})}}eB.ID_PREFIX="mc_";class eU{_buildRequest(e){let t=this._options.secure?"https":"http",{host:n,port:r,path:i,key:s}=this._options,o=new URL(`${t}://${n}:${r}${i}${s}/${e}`);return o.searchParams.set("ts",`${Date.now()}${Math.random()}`),o.searchParams.set("version",eI),fetch(o.href,{referrerPolicy:this._options.referrerPolicy})}async retrieveId(){try{let e=await this._buildRequest("id");if(200!==e.status)throw Error(`Error. Status:${e.status}`);return e.text()}catch(t){em.error("Error retrieving ID",t);let e="";throw"/"===this._options.path&&this._options.host!==ef.CLOUD_HOST&&(e=" If you passed in a `path` to your self-hosted PeerServer, you'll also need to pass in that same path when creating a new Peer."),Error("Could not get an ID from the server."+e)}}async listAllPeers(){try{let e=await this._buildRequest("peers");if(200!==e.status){if(401===e.status){let e="";throw e=this._options.host===ef.CLOUD_HOST?"It looks like you're using the cloud server. You can email team@peerjs.com to enable peer listing for your API key.":"You need to enable `allow_discovery` on your self-hosted PeerServer to use this feature.",Error("It doesn't look like you have permission to list peers IDs. "+e)}throw Error(`Error. Status:${e.status}`)}return e.json()}catch(e){throw em.error("Error retrieving list peers",e),Error("Could not get list peers from the server."+e)}}constructor(e){this._options=e}}class eF extends ej{get type(){return ek.Data}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{em.log(`DC#${this.connectionId} dc connection success`),this._open=!0,this.emit("open")},this.dataChannel.onmessage=e=>{em.log(`DC#${this.connectionId} dc onmessage:`,e.data)},this.dataChannel.onclose=()=>{em.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}close(e){if(e?.flush)return void this.send({__peerData:{type:"close"}});this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this.provider&&(this.provider._removeConnection(this),this.provider=null),this.dataChannel&&(this.dataChannel.onopen=null,this.dataChannel.onmessage=null,this.dataChannel.onclose=null,this.dataChannel=null),this.open&&(this._open=!1,super.emit("close"))}send(e,t=!1){return this.open?this._send(e,t):void this.emitError(ew.NotOpenYet,"Connection is not open. You should listen for the `open` event before sending messages.")}async handleMessage(e){let t=e.payload;switch(e.type){case eD.Answer:await this._negotiator.handleSDP(e.type,t.sdp);break;case eD.Candidate:await this._negotiator.handleCandidate(t.candidate);break;default:em.warn("Unrecognized message type:",e.type,"from peer:",this.peer)}}constructor(e,t,n){super(e,t,n),this.connectionId=this.options.connectionId||eF.ID_PREFIX+eh(),this.label=this.options.label||this.connectionId,this.reliable=!!this.options.reliable,this._negotiator=new eO(this),this._negotiator.startConnection(this.options._payload||{originator:!0,reliable:this.reliable})}}eF.ID_PREFIX="dc_",eF.MAX_BUFFERED_AMOUNT=8388608;class eN extends eF{get bufferSize(){return this._bufferSize}_initializeDataChannel(e){super._initializeDataChannel(e),this.dataChannel.binaryType="arraybuffer",this.dataChannel.addEventListener("message",e=>this._handleDataMessage(e))}_bufferedSend(e){(this._buffering||!this._trySend(e))&&(this._buffer.push(e),this._bufferSize=this._buffer.length)}_trySend(e){if(!this.open)return!1;if(this.dataChannel.bufferedAmount>eF.MAX_BUFFERED_AMOUNT)return this._buffering=!0,setTimeout(()=>{this._buffering=!1,this._tryBuffer()},50),!1;try{this.dataChannel.send(e)}catch(e){return em.error(`DC#:${this.connectionId} Error when sending:`,e),this._buffering=!0,this.close(),!1}return!0}_tryBuffer(){if(!this.open||0===this._buffer.length)return;let e=this._buffer[0];this._trySend(e)&&(this._buffer.shift(),this._bufferSize=this._buffer.length,this._tryBuffer())}close(e){if(e?.flush)return void this.send({__peerData:{type:"close"}});this._buffer=[],this._bufferSize=0,super.close()}constructor(...e){super(...e),this._buffer=[],this._bufferSize=0,this._buffering=!1}}class ez extends eN{close(e){super.close(e),this._chunkedData={}}_handleDataMessage({data:e}){let t=i(e),n=t.__peerData;if(n)return"close"===n.type?void this.close():void this._handleChunk(t);this.emit("data",t)}_handleChunk(e){let t=e.__peerData,n=this._chunkedData[t]||{data:[],count:0,total:e.total};if(n.data[e.n]=new Uint8Array(e.data),n.count++,this._chunkedData[t]=n,n.total===n.count){delete this._chunkedData[t];let e=function(e){let t=0;for(let n of e)t+=n.byteLength;let n=new Uint8Array(t),r=0;for(let t of e)n.set(t,r),r+=t.byteLength;return n}(n.data);this._handleDataMessage({data:e})}}_send(e,t){let n=s(e);return n instanceof Promise?this._send_blob(n):!t&&n.byteLength>this.chunker.chunkedMTU?void this._sendChunks(n):void this._bufferedSend(n)}async _send_blob(e){let t=await e;if(t.byteLength>this.chunker.chunkedMTU)return void this._sendChunks(t);this._bufferedSend(t)}_sendChunks(e){let t=this.chunker.chunk(e);for(let e of(em.log(`DC#${this.connectionId} Try to send ${t.length} chunks...`),t))this.send(e,!0)}constructor(e,t,r){super(e,t,r),this.chunker=new n,this.serialization=eE.Binary,this._chunkedData={}}}class e$ extends eN{_handleDataMessage({data:e}){super.emit("data",e)}_send(e,t){this._bufferedSend(e)}constructor(...e){super(...e),this.serialization=eE.None}}class eV extends eN{_handleDataMessage({data:e}){let t=this.parse(this.decoder.decode(e)),n=t.__peerData;if(n&&"close"===n.type)return void this.close();this.emit("data",t)}_send(e,t){let n=this.encoder.encode(this.stringify(e));if(n.byteLength>=ef.chunkedMTU)return void this.emitError(ew.MessageToBig,"Message too big for JSON channel");this._bufferedSend(n)}constructor(...e){super(...e),this.serialization=eE.JSON,this.encoder=new TextEncoder,this.decoder=new TextDecoder,this.stringify=JSON.stringify,this.parse=JSON.parse}}class eG extends eL{get id(){return this._id}get options(){return this._options}get open(){return this._open}get socket(){return this._socket}get connections(){let e=Object.create(null);for(let[t,n]of this._connections)e[t]=n;return e}get destroyed(){return this._destroyed}get disconnected(){return this._disconnected}_createServerConnection(){let e=new eM(this._options.secure,this._options.host,this._options.port,this._options.path,this._options.key,this._options.pingInterval);return e.on(ex.Message,e=>{this._handleMessage(e)}),e.on(ex.Error,e=>{this._abort(eR.SocketError,e)}),e.on(ex.Disconnected,()=>{this.disconnected||(this.emitError(eR.Network,"Lost connection to server."),this.disconnect())}),e.on(ex.Close,()=>{this.disconnected||this._abort(eR.SocketClosed,"Underlying socket is already closed.")}),e}_initialize(e){this._id=e,this.socket.start(e,this._options.token)}_handleMessage(e){let t=e.type,n=e.payload,r=e.src;switch(t){case eD.Open:this._lastServerId=this.id,this._open=!0,this.emit("open",this.id);break;case eD.Error:this._abort(eR.ServerError,n.msg);break;case eD.IdTaken:this._abort(eR.UnavailableID,`ID "${this.id}" is taken`);break;case eD.InvalidKey:this._abort(eR.InvalidKey,`API KEY "${this._options.key}" is invalid`);break;case eD.Leave:em.log(`Received leave message from ${r}`),this._cleanupPeer(r),this._connections.delete(r);break;case eD.Expire:this.emitError(eR.PeerUnavailable,`Could not connect to peer ${r}`);break;case eD.Offer:{let e=n.connectionId,t=this.getConnection(r,e);if(t&&(t.close(),em.warn(`Offer received for existing Connection ID:${e}`)),n.type===ek.Media){let i=new eB(r,this,{connectionId:e,_payload:n,metadata:n.metadata});t=i,this._addConnection(r,t),this.emit("call",i)}else{if(n.type!==ek.Data)return void em.warn(`Received malformed connection type:${n.type}`);let i=new this._serializers[n.serialization](r,this,{connectionId:e,_payload:n,metadata:n.metadata,label:n.label,serialization:n.serialization,reliable:n.reliable});t=i,this._addConnection(r,t),this.emit("connection",i)}for(let n of this._getMessages(e))t.handleMessage(n);break}default:{if(!n)return void em.warn(`You received a malformed message from ${r} of type ${t}`);let i=n.connectionId,s=this.getConnection(r,i);s&&s.peerConnection?s.handleMessage(e):i?this._storeMessage(i,e):em.warn("You received an unrecognized message:",e)}}}_storeMessage(e,t){this._lostMessages.has(e)||this._lostMessages.set(e,[]),this._lostMessages.get(e).push(t)}_getMessages(e){let t=this._lostMessages.get(e);return t?(this._lostMessages.delete(e),t):[]}connect(e,t={}){if(t={serialization:"default",...t},this.disconnected){em.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect, or call reconnect on this peer if you believe its ID to still be available."),this.emitError(eR.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}let n=new this._serializers[t.serialization](e,this,t);return this._addConnection(e,n),n}call(e,t,n={}){if(this.disconnected){em.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect."),this.emitError(eR.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}if(!t)return void em.error("To call a peer, you must provide a stream from your browser's `getUserMedia`.");let r=new eB(e,this,{...n,_stream:t});return this._addConnection(e,r),r}_addConnection(e,t){em.log(`add connection ${t.type}:${t.connectionId} to peerId:${e}`),this._connections.has(e)||this._connections.set(e,[]),this._connections.get(e).push(t)}_removeConnection(e){let t=this._connections.get(e.peer);if(t){let n=t.indexOf(e);-1!==n&&t.splice(n,1)}this._lostMessages.delete(e.connectionId)}getConnection(e,t){let n=this._connections.get(e);if(!n)return null;for(let e of n)if(e.connectionId===t)return e;return null}_delayedAbort(e,t){setTimeout(()=>{this._abort(e,t)},0)}_abort(e,t){em.error("Aborting!"),this.emitError(e,t),this._lastServerId?this.disconnect():this.destroy()}destroy(){this.destroyed||(em.log(`Destroy peer with ID:${this.id}`),this.disconnect(),this._cleanup(),this._destroyed=!0,this.emit("close"))}_cleanup(){for(let e of this._connections.keys())this._cleanupPeer(e),this._connections.delete(e);this.socket.removeAllListeners()}_cleanupPeer(e){let t=this._connections.get(e);if(t)for(let e of t)e.close()}disconnect(){if(this.disconnected)return;let e=this.id;em.log(`Disconnect peer with ID:${e}`),this._disconnected=!0,this._open=!1,this.socket.close(),this._lastServerId=e,this._id=null,this.emit("disconnected",e)}reconnect(){if(this.disconnected&&!this.destroyed)em.log(`Attempting reconnection to server with ID ${this._lastServerId}`),this._disconnected=!1,this._initialize(this._lastServerId);else if(this.destroyed)throw Error("This peer cannot reconnect to the server. It has already been destroyed.");else if(this.disconnected||this.open)throw Error(`Peer ${this.id} cannot reconnect because it is not disconnected from the server!`);else em.error("In a hurry? We're still trying to make the initial connection!")}listAllPeers(e=e=>{}){this._api.listAllPeers().then(t=>e(t)).catch(e=>this._abort(eR.ServerError,e))}constructor(e,t){let n;if(super(),this._serializers={raw:e$,json:eV,binary:ez,"binary-utf8":ez,default:ez},this._id=null,this._lastServerId=null,this._destroyed=!1,this._disconnected=!1,this._open=!1,this._connections=new Map,this._lostMessages=new Map,e&&e.constructor==Object?t=e:e&&(n=e.toString()),t={debug:0,host:ef.CLOUD_HOST,port:ef.CLOUD_PORT,path:"/",key:eG.DEFAULT_KEY,token:ef.randomToken(),config:ef.defaultConfig,referrerPolicy:"strict-origin-when-cross-origin",serializers:{},...t},this._options=t,this._serializers={...this._serializers,...this.options.serializers},"/"===this._options.host&&(this._options.host=window.location.hostname),this._options.path&&("/"!==this._options.path[0]&&(this._options.path="/"+this._options.path),"/"!==this._options.path[this._options.path.length-1]&&(this._options.path+="/")),void 0===this._options.secure&&this._options.host!==ef.CLOUD_HOST?this._options.secure=ef.isSecure():this._options.host==ef.CLOUD_HOST&&(this._options.secure=!0),this._options.logFunction&&em.setLogFunction(this._options.logFunction),em.logLevel=this._options.debug||0,this._api=new eU(t),this._socket=this._createServerConnection(),!ef.supports.audioVideo&&!ef.supports.data)return void this._delayedAbort(eR.BrowserIncompatible,"The current browser does not support WebRTC");if(n&&!ef.validateId(n))return void this._delayedAbort(eR.InvalidID,`ID "${n}" is invalid`);n?this._initialize(n):this._api.retrieveId().then(e=>this._initialize(e)).catch(e=>this._abort(eR.ServerError,e))}}eG.DEFAULT_KEY="peerjs",window.peerjs={Peer:eG,util:ef},window.Peer=eG})();
+
+</script>
+<script>
+{
+/* ---------- Data ---------- */
+const CATS={mix:"Gemischt",flag:"Flaggen",geo:"Geografie",wiss:"Wissenschaft",gesch:"Geschichte",kult:"Kultur & Sport"};
+// [ISO, Name, Hauptstadt (null = umstritten/mehrdeutig), Kontinent]
+const C=[
+["DE","Deutschland","Berlin","eu"],["AT","Österreich","Wien","eu"],["CH","Schweiz","Bern","eu"],["FR","Frankreich","Paris","eu"],["IT","Italien","Rom","eu"],["ES","Spanien","Madrid","eu"],["PT","Portugal","Lissabon","eu"],["NL","Niederlande","Amsterdam","eu"],["BE","Belgien","Brüssel","eu"],["LU","Luxemburg","Luxemburg","eu"],["GB","Vereinigtes Königreich","London","eu"],["IE","Irland","Dublin","eu"],["DK","Dänemark","Kopenhagen","eu"],["NO","Norwegen","Oslo","eu"],["SE","Schweden","Stockholm","eu"],["FI","Finnland","Helsinki","eu"],["IS","Island","Reykjavík","eu"],["PL","Polen","Warschau","eu"],["CZ","Tschechien","Prag","eu"],["SK","Slowakei","Bratislava","eu"],["HU","Ungarn","Budapest","eu"],["RO","Rumänien","Bukarest","eu"],["BG","Bulgarien","Sofia","eu"],["GR","Griechenland","Athen","eu"],["HR","Kroatien","Zagreb","eu"],["SI","Slowenien","Ljubljana","eu"],["RS","Serbien","Belgrad","eu"],["UA","Ukraine","Kiew","eu"],["EE","Estland","Tallinn","eu"],["LV","Lettland","Riga","eu"],["LT","Litauen","Vilnius","eu"],["AL","Albanien","Tirana","eu"],["MT","Malta","Valletta","eu"],["CY","Zypern","Nikosia","eu"],["BA","Bosnien und Herzegowina","Sarajevo","eu"],["MK","Nordmazedonien","Skopje","eu"],["ME","Montenegro","Podgorica","eu"],["MD","Moldau","Chișinău","eu"],["BY","Belarus","Minsk","eu"],["MC","Monaco",null,"eu"],["LI","Liechtenstein","Vaduz","eu"],["TR","Türkei","Ankara","as"],
+["CN","China","Peking","as"],["JP","Japan","Tokio","as"],["KR","Südkorea","Seoul","as"],["KP","Nordkorea","Pjöngjang","as"],["IN","Indien","Neu-Delhi","as"],["PK","Pakistan","Islamabad","as"],["BD","Bangladesch","Dhaka","as"],["TH","Thailand","Bangkok","as"],["VN","Vietnam","Hanoi","as"],["ID","Indonesien","Jakarta","as"],["PH","Philippinen","Manila","as"],["MY","Malaysia","Kuala Lumpur","as"],["SG","Singapur",null,"as"],["SA","Saudi-Arabien","Riad","as"],["AE","Vereinigte Arabische Emirate","Abu Dhabi","as"],["IR","Iran","Teheran","as"],["IQ","Irak","Bagdad","as"],["IL","Israel",null,"as"],["JO","Jordanien","Amman","as"],["LB","Libanon","Beirut","as"],["SY","Syrien","Damaskus","as"],["AF","Afghanistan","Kabul","as"],["MN","Mongolei","Ulaanbaatar","as"],["KZ","Kasachstan","Astana","as"],["NP","Nepal","Kathmandu","as"],["LK","Sri Lanka",null,"as"],["QA","Katar","Doha","as"],
+["EG","Ägypten","Kairo","af"],["MA","Marokko","Rabat","af"],["DZ","Algerien","Algier","af"],["TN","Tunesien","Tunis","af"],["NG","Nigeria","Abuja","af"],["GH","Ghana","Accra","af"],["KE","Kenia","Nairobi","af"],["ET","Äthiopien","Addis Abeba","af"],["ZA","Südafrika",null,"af"],["SN","Senegal","Dakar","af"],["CM","Kamerun","Jaunde","af"],["UG","Uganda","Kampala","af"],["CD","Demokratische Republik Kongo","Kinshasa","af"],["AO","Angola","Luanda","af"],["MG","Madagaskar","Antananarivo","af"],["CI","Elfenbeinküste",null,"af"],["ML","Mali","Bamako","af"],["SD","Sudan","Khartum","af"],["LY","Libyen","Tripolis","af"],["ZW","Simbabwe","Harare","af"],["RW","Ruanda","Kigali","af"],["NA","Namibia","Windhoek","af"],["BW","Botswana","Gaborone","af"],["JM","Jamaika","Kingston","am"],
+["US","USA","Washington, D.C.","am"],["CA","Kanada","Ottawa","am"],["MX","Mexiko","Mexiko-Stadt","am"],["CU","Kuba","Havanna","am"],["BR","Brasilien","Brasília","am"],["AR","Argentinien","Buenos Aires","am"],["CL","Chile","Santiago de Chile","am"],["CO","Kolumbien","Bogotá","am"],["PE","Peru","Lima","am"],["VE","Venezuela","Caracas","am"],["EC","Ecuador","Quito","am"],["BO","Bolivien",null,"am"],["UY","Uruguay","Montevideo","am"],["PY","Paraguay","Asunción","am"],["PA","Panama","Panama-Stadt","am"],["CR","Costa Rica","San José","am"],["GT","Guatemala","Guatemala-Stadt","am"],["DO","Dominikanische Republik","Santo Domingo","am"],["HT","Haiti","Port-au-Prince","am"],
+["AU","Australien","Canberra","oc"],["NZ","Neuseeland","Wellington","oc"],["FJ","Fidschi","Suva","oc"],["PG","Papua-Neuguinea","Port Moresby","oc"]
+];
+// [Kategorie, Frage, richtig, falsch, falsch, falsch]
+const Q=[
+["geo","Welcher ist der höchste Berg der Erde?","Mount Everest","K2","Kangchendzönga","Mont Blanc"],
+["geo","Welcher ist der größte Ozean?","Pazifik","Atlantik","Indischer Ozean","Arktischer Ozean"],
+["geo","Welches ist das flächenmäßig größte Land der Welt?","Russland","Kanada","China","USA"],
+["geo","Welches Land hat die meisten Einwohner?","Indien","China","USA","Indonesien"],
+["geo","Wie heißt der höchste Berg Deutschlands?","Zugspitze","Watzmann","Feldberg","Brocken"],
+["geo","Welcher Fluss fließt durch Köln?","Rhein","Main","Elbe","Mosel"],
+["geo","Welcher Fluss fließt durch Wien?","Donau","Rhein","Elbe","Inn"],
+["geo","Welcher Fluss fließt durch Paris?","Seine","Loire","Rhône","Garonne"],
+["geo","Welcher Fluss fließt durch London?","Themse","Severn","Tyne","Mersey"],
+["geo","Was ist die größte heiße Wüste der Erde?","Sahara","Gobi","Kalahari","Atacama"],
+["geo","Welches ist das kleinste Land der Welt?","Vatikanstadt","Monaco","San Marino","Liechtenstein"],
+["geo","Welche Stadt liegt auf zwei Kontinenten?","Istanbul","Kairo","Moskau","Athen"],
+["geo","Welches ist die größte Insel der Welt?","Grönland","Neuguinea","Borneo","Madagaskar"],
+["geo","An welchem See grenzen Deutschland, Österreich und die Schweiz?","Bodensee","Chiemsee","Gardasee","Genfersee"],
+["geo","Was ist die Hauptstadt von Bayern?","München","Nürnberg","Augsburg","Regensburg"],
+["geo","Wie viele Bundesländer hat Deutschland?","16","14","15","18"],
+["geo","In welchem Land liegt Machu Picchu?","Peru","Bolivien","Chile","Mexiko"],
+["geo","In welchem Land stehen die Pyramiden von Gizeh?","Ägypten","Mexiko","Sudan","Marokko"],
+["geo","Wie heißt die tiefste Stelle der Weltmeere?","Marianengraben","Puerto-Rico-Graben","Tongagraben","Japangraben"],
+["geo","Welches Land hat die Form eines Stiefels?","Italien","Griechenland","Spanien","Kroatien"],
+["geo","Welche Stadt wird „Big Apple“ genannt?","New York","Los Angeles","Chicago","Boston"],
+["geo","Welches Land in Afrika hat die meisten Einwohner?","Nigeria","Äthiopien","Ägypten","Südafrika"],
+["geo","Welches Gebirge gilt als Grenze zwischen Europa und Asien?","Ural","Alpen","Karpaten","Pyrenäen"],
+["geo","Wie heißt der höchste Wasserfall der Welt?","Salto Ángel","Niagarafälle","Victoriafälle","Iguazú-Fälle"],
+["geo","Welches ist das flächenmäßig größte deutsche Bundesland?","Bayern","Niedersachsen","Baden-Württemberg","Nordrhein-Westfalen"],
+["geo","Welche Insel gehört zu Spanien?","Mallorca","Korsika","Sardinien","Kreta"],
+["geo","Wo liegt der größte Regenwald der Erde?","Am Amazonas","Im Kongobecken","Auf Borneo","In Australien"],
+["geo","In welchem Gewässer kann man fast ohne Schwimmen an der Oberfläche treiben?","Totes Meer","Rotes Meer","Schwarzes Meer","Ostsee"],
+["geo","Wie heißt der große aktive Vulkan auf Sizilien?","Ätna","Vesuv","Hekla","Teide"],
+["geo","In welchem Land liegt die Stadt Venedig?","Italien","Kroatien","Frankreich","Griechenland"],
+["geo","Welches Land grenzt NICHT an Deutschland?","Ungarn","Polen","Dänemark","Tschechien"],
+["geo","Durch welche Stadt fließt die Spree?","Berlin","Hamburg","Dresden","Leipzig"],
+["geo","An welchem Meer liegt Kiel?","Ostsee","Nordsee","Mittelmeer","Atlantik"],
+["geo","Auf welchem Kontinent liegt der Kilimandscharo?","Afrika","Asien","Südamerika","Australien"],
+["geo","Welches Land hat die meisten Inseln?","Schweden","Griechenland","Japan","Philippinen"],
+["geo","Wie heißt der längste Fluss Europas?","Wolga","Donau","Rhein","Dnepr"],
+["geo","Wie heißt die Hauptstadt von Kalifornien?","Sacramento","Los Angeles","San Francisco","San Diego"],
+["wiss","Was ist das chemische Symbol für Gold?","Au","Ag","Go","Gd"],
+["wiss","Was ist das chemische Symbol für Eisen?","Fe","Ei","Ir","In"],
+["wiss","Was ist das chemische Symbol für Natrium?","Na","N","So","Nt"],
+["wiss","Wofür steht H₂O?","Wasser","Wasserstoffperoxid","Kochsalz","Sauerstoff"],
+["wiss","Welcher Planet ist der Sonne am nächsten?","Merkur","Venus","Mars","Erde"],
+["wiss","Welcher ist der größte Planet unseres Sonnensystems?","Jupiter","Saturn","Neptun","Uranus"],
+["wiss","Welcher Planet wird „der Rote Planet“ genannt?","Mars","Venus","Jupiter","Merkur"],
+["wiss","Wie viele Planeten hat unser Sonnensystem?","8","9","7","10"],
+["wiss","Wie viele Knochen hat ein erwachsener Mensch ungefähr?","206","186","256","306"],
+["wiss","Welches ist das größte Organ des Menschen?","Die Haut","Die Leber","Die Lunge","Das Gehirn"],
+["wiss","Wie viele Herzen hat ein Oktopus?","3","1","2","8"],
+["wiss","Wie schnell ist Licht ungefähr?","300.000 km pro Sekunde","30.000 km pro Sekunde","3.000 km pro Sekunde","3 Millionen km pro Sekunde"],
+["wiss","Bei wie viel Grad kocht Wasser auf Meereshöhe?","100 °C","90 °C","120 °C","80 °C"],
+["wiss","Welches Gas nehmen Pflanzen bei der Fotosynthese auf?","Kohlendioxid","Sauerstoff","Stickstoff","Helium"],
+["wiss","Welches Gas kommt in der Luft am häufigsten vor?","Stickstoff","Sauerstoff","Kohlendioxid","Argon"],
+["wiss","Wer entwickelte die Relativitätstheorie?","Albert Einstein","Isaac Newton","Niels Bohr","Stephen Hawking"],
+["wiss","In welcher Einheit misst man elektrischen Widerstand?","Ohm","Volt","Ampere","Watt"],
+["wiss","In welcher Einheit misst man Kraft?","Newton","Joule","Pascal","Watt"],
+["wiss","Was nennt man das „Kraftwerk der Zelle“?","Mitochondrium","Zellkern","Ribosom","Vakuole"],
+["wiss","Welches dieser Tiere ist ein Säugetier, das fliegen kann?","Fledermaus","Kolibri","Libelle","Pinguin"],
+["wiss","Welches ist das schnellste Landtier?","Gepard","Löwe","Windhund","Zebra"],
+["wiss","Welches ist das größte Tier der Erde?","Blauwal","Afrikanischer Elefant","Pottwal","Walhai"],
+["wiss","Wie viele Beine hat eine Spinne?","8","6","10","12"],
+["wiss","Wie viele Beine hat ein Insekt?","6","8","4","10"],
+["wiss","Welcher pH-Wert ist neutral?","7","0","14","1"],
+["wiss","Was ist das härteste natürliche Material?","Diamant","Granit","Quarz","Stahl"],
+["wiss","Welches Metall ist bei Zimmertemperatur flüssig?","Quecksilber","Blei","Zinn","Aluminium"],
+["wiss","Wer entdeckte das Penicillin?","Alexander Fleming","Louis Pasteur","Robert Koch","Marie Curie"],
+["wiss","Wie lange braucht das Sonnenlicht ungefähr bis zur Erde?","8 Minuten","8 Sekunden","1 Stunde","1 Tag"],
+["wiss","Was misst ein Barometer?","Luftdruck","Temperatur","Luftfeuchtigkeit","Windgeschwindigkeit"],
+["wiss","Welcher Planet hat die bekanntesten Ringe?","Saturn","Mars","Venus","Merkur"],
+["wiss","Wie viele Monde hat der Mars?","2","0","1","4"],
+["wiss","Wie lautet die Zahl Pi gerundet?","3,14","2,72","1,41","1,62"],
+["wiss","Was ist die Wurzel aus 144?","12","14","11","16"],
+["wiss","Wie viele Sekunden hat eine Stunde?","3600","6000","360","1440"],
+["wiss","Wie groß ist die Winkelsumme in einem Dreieck?","180°","360°","90°","270°"],
+["wiss","Welche Blutgruppe gilt als Universalspender?","0 negativ","AB positiv","A negativ","B positiv"],
+["wiss","Welches Vitamin bildet der Körper mithilfe von Sonnenlicht?","Vitamin D","Vitamin C","Vitamin A","Vitamin B12"],
+["wiss","Welches Element hat die Ordnungszahl 1?","Wasserstoff","Helium","Sauerstoff","Kohlenstoff"],
+["wiss","Wie viele Ecken hat ein Würfel?","8","6","12","4"],
+["wiss","Wer stellte das Gravitationsgesetz auf?","Isaac Newton","Galileo Galilei","Johannes Kepler","Albert Einstein"],
+["wiss","Was ist die kleinste Einheit des Lebens?","Die Zelle","Das Atom","Das Molekül","Das Organ"],
+["wiss","Welches Organ reinigt das Blut und bildet Urin?","Niere","Leber","Milz","Magen"],
+["wiss","Wie heißt der Stern im Zentrum unseres Sonnensystems?","Sonne","Polarstern","Sirius","Alpha Centauri"],
+["wiss","Was ist 15 % von 200?","30","15","20","35"],
+["gesch","In welchem Jahr fiel die Berliner Mauer?","1989","1990","1987","1991"],
+["gesch","In welchem Jahr wurde Deutschland wiedervereinigt?","1990","1989","1991","1992"],
+["gesch","Wer betrat als erster Mensch den Mond?","Neil Armstrong","Buzz Aldrin","Juri Gagarin","Michael Collins"],
+["gesch","In welchem Jahr landeten Menschen zum ersten Mal auf dem Mond?","1969","1967","1971","1965"],
+["gesch","Wer war der erste Mensch im Weltall?","Juri Gagarin","Neil Armstrong","Alan Shepard","John Glenn"],
+["gesch","In welchem Jahr endete der Zweite Weltkrieg in Europa?","1945","1944","1946","1939"],
+["gesch","In welchem Jahr begann der Erste Weltkrieg?","1914","1918","1912","1916"],
+["gesch","Wer erreichte 1492 Amerika?","Christoph Kolumbus","Vasco da Gama","Ferdinand Magellan","Amerigo Vespucci"],
+["gesch","Wer war der erste Bundeskanzler der Bundesrepublik?","Konrad Adenauer","Willy Brandt","Helmut Kohl","Ludwig Erhard"],
+["gesch","Wer war der erste Präsident der USA?","George Washington","Abraham Lincoln","Thomas Jefferson","John Adams"],
+["gesch","In welchem Jahr begann die Französische Revolution?","1789","1776","1812","1848"],
+["gesch","In welchem Jahr erklärten die USA ihre Unabhängigkeit?","1776","1789","1492","1812"],
+["gesch","Wer erfand in Europa den Buchdruck mit beweglichen Lettern?","Johannes Gutenberg","Martin Luther","Leonardo da Vinci","Galileo Galilei"],
+["gesch","Wer veröffentlichte 1517 die 95 Thesen?","Martin Luther","Johannes Calvin","Huldrych Zwingli","Jan Hus"],
+["gesch","Wer war der erste römische Kaiser?","Augustus","Julius Caesar","Nero","Konstantin"],
+["gesch","In welchem Jahr sank die Titanic?","1912","1905","1921","1898"],
+["gesch","Welche Stadt wurde 79 n. Chr. vom Vesuv verschüttet?","Pompeji","Rom","Neapel","Karthago"],
+["gesch","Über welches Land herrschte Kleopatra?","Ägypten","Griechenland","Persien","Rom"],
+["gesch","In welchem Jahr verlor Napoleon die Schlacht bei Waterloo?","1815","1805","1812","1830"],
+["gesch","Wer wurde „der Eiserne Kanzler“ genannt?","Otto von Bismarck","Konrad Adenauer","Wilhelm II.","Paul von Hindenburg"],
+["gesch","In welchem Jahr wurde das Deutsche Kaiserreich gegründet?","1871","1848","1815","1890"],
+["gesch","Welche Stadt war ab 1949 Regierungssitz der Bundesrepublik?","Bonn","Frankfurt am Main","Berlin","Köln"],
+["gesch","Wer erhielt 1886 das Patent für den ersten Motorwagen?","Carl Benz","Henry Ford","Rudolf Diesel","Ferdinand Porsche"],
+["gesch","In welchem Jahr gelang den Brüdern Wright der erste Motorflug?","1903","1893","1913","1923"],
+["gesch","Wer hielt die Rede „I Have a Dream“?","Martin Luther King","Malcolm X","John F. Kennedy","Barack Obama"],
+["gesch","Mit welchem Schiff kamen die Pilgerväter 1620 nach Amerika?","Mayflower","Santa Maria","Bounty","Victory"],
+["gesch","In welchem Land wurde Nelson Mandela Präsident?","Südafrika","Kenia","Nigeria","Simbabwe"],
+["gesch","Wer erreichte als Erster den Südpol?","Roald Amundsen","Robert Scott","Ernest Shackleton","Edmund Hillary"],
+["gesch","In welchem Jahr wurde die Berliner Mauer gebaut?","1961","1949","1953","1968"],
+["gesch","Seit welchem Jahr gibt es Euro-Bargeld?","2002","1999","2000","2005"],
+["gesch","In welchem Jahr geschah das Reaktorunglück von Tschernobyl?","1986","1979","1991","1984"],
+["gesch","Welches Volk erbaute Machu Picchu?","Inka","Maya","Azteken","Olmeken"],
+["gesch","Wer entdeckte 1922 das Grab des Tutanchamun?","Howard Carter","Heinrich Schliemann","Jean-François Champollion","Lord Byron"],
+["gesch","Wer grub im 19. Jahrhundert die Ruinen von Troja aus?","Heinrich Schliemann","Howard Carter","Alexander von Humboldt","Arthur Evans"],
+["gesch","Welcher Pharao ließ die größte Pyramide von Gizeh bauen?","Cheops","Tutanchamun","Ramses II.","Echnaton"],
+["gesch","Wie hieß die Kaiserin von Österreich, die „Sisi“ genannt wurde?","Elisabeth","Maria Theresia","Marie Antoinette","Victoria"],
+["gesch","Welche Stadt war Hauptstadt des Byzantinischen Reiches?","Konstantinopel","Rom","Athen","Alexandria"],
+["gesch","Welche Mauer ließ ein römischer Kaiser in Britannien bauen?","Hadrianswall","Limes Germanicus","Chinesische Mauer","Antoninuswall"],
+["kult","Wer malte die Mona Lisa?","Leonardo da Vinci","Michelangelo","Raffael","Rembrandt"],
+["kult","Wer malte „Die Sternennacht“?","Vincent van Gogh","Claude Monet","Pablo Picasso","Salvador Dalí"],
+["kult","Wer schrieb „Romeo und Julia“?","William Shakespeare","Johann Wolfgang von Goethe","Friedrich Schiller","Charles Dickens"],
+["kult","Wer schrieb „Faust“?","Johann Wolfgang von Goethe","Friedrich Schiller","Gotthold Ephraim Lessing","Heinrich Heine"],
+["kult","Wer komponierte die 9. Sinfonie mit der „Ode an die Freude“?","Ludwig van Beethoven","Wolfgang Amadeus Mozart","Johann Sebastian Bach","Johannes Brahms"],
+["kult","Wer komponierte „Die Zauberflöte“?","Wolfgang Amadeus Mozart","Ludwig van Beethoven","Richard Wagner","Giuseppe Verdi"],
+["kult","Wie viele Spieler einer Fußballmannschaft stehen auf dem Feld?","11","10","9","12"],
+["kult","Wie oft wurde die deutsche Männer-Nationalmannschaft Fußball-Weltmeister?","4","3","5","2"],
+["kult","Wo finden die Olympischen Sommerspiele 2028 statt?","Los Angeles","Brisbane","Paris","Rom"],
+["kult","Wie viele Ringe hat die olympische Flagge?","5","4","6","7"],
+["kult","Wie lang ist ein Marathon?","42,195 km","40 km","21,1 km","50 km"],
+["kult","Wie viele Spieler hat ein Basketball-Team gleichzeitig auf dem Feld?","5","6","7","4"],
+["kult","Welches Grand-Slam-Turnier wird auf Rasen gespielt?","Wimbledon","French Open","US Open","Australian Open"],
+["kult","Welche Sportart verbindet man mit der Tour de France?","Radsport","Laufen","Segeln","Motorsport"],
+["kult","Wie viele Felder hat ein Schachbrett?","64","81","100","49"],
+["kult","Welche Schachfigur zieht nur diagonal?","Läufer","Turm","Springer","König"],
+["kult","Wie viele Tasten hat ein normales Klavier?","88","76","92","64"],
+["kult","Wer schrieb die Harry-Potter-Bücher?","J. K. Rowling","J. R. R. Tolkien","C. S. Lewis","Cornelia Funke"],
+["kult","Wer schrieb „Der Herr der Ringe“?","J. R. R. Tolkien","J. K. Rowling","George R. R. Martin","Michael Ende"],
+["kult","Wie heißt der graue Zauberer in „Der Herr der Ringe“?","Gandalf","Dumbledore","Merlin","Saruman"],
+["kult","Wie viele Tage hat ein Schaltjahr?","366","365","364","367"],
+["kult","Wie viele Minuten hat ein Tag?","1440","1240","1640","1000"],
+["kult","Aus welchem Land stammt Sushi?","Japan","China","Korea","Thailand"],
+["kult","Aus welchem Land stammt die Paella?","Spanien","Italien","Portugal","Mexiko"],
+["kult","Welche Farbe entsteht, wenn man Blau und Gelb mischt?","Grün","Lila","Orange","Braun"],
+["kult","Welches Tier ist das Wappentier Deutschlands?","Adler","Löwe","Bär","Hirsch"],
+["kult","Welches Tier ist das Wappentier Berlins?","Bär","Adler","Löwe","Pferd"],
+["kult","Wie heißt die Währung Japans?","Yen","Won","Yuan","Baht"],
+["kult","Wie heißt die Währung der Schweiz?","Franken","Euro","Krone","Pfund"],
+["kult","Wie heißt die Währung Großbritanniens?","Pfund Sterling","Euro","Dollar","Krone"],
+["kult","Wie viele Länder gehören zur Europäischen Union?","27","28","25","30"],
+["kult","In welcher Stadt steht der Eiffelturm?","Paris","Lyon","Brüssel","Marseille"],
+["kult","In welcher Stadt steht die Freiheitsstatue?","New York","Washington, D.C.","Boston","Philadelphia"],
+["kult","In welcher Stadt steht das Brandenburger Tor?","Berlin","Potsdam","Brandenburg an der Havel","Hamburg"],
+["kult","In welchem Land steht das Taj Mahal?","Indien","Pakistan","Iran","Bangladesch"],
+["kult","In welcher Stadt steht das Kolosseum?","Rom","Athen","Mailand","Neapel"],
+["kult","Welche Band sang „Yesterday“?","The Beatles","The Rolling Stones","Queen","ABBA"],
+["kult","Welche Band sang „Bohemian Rhapsody“?","Queen","The Beatles","Led Zeppelin","Pink Floyd"],
+["kult","Aus welchem Land kommt die Band ABBA?","Schweden","Norwegen","Dänemark","Niederlande"],
+["kult","Wer spielt Iron Man in den Marvel-Filmen?","Robert Downey Jr.","Chris Evans","Chris Hemsworth","Mark Ruffalo"],
+["kult","Wer gründete das Unternehmen, das Micky Maus bekannt machte?","Walt Disney","Stan Lee","Charles M. Schulz","Hergé"],
+["kult","In welcher Stadt wohnt SpongeBob?","Bikini Bottom","Springfield","Entenhausen","Gotham City"],
+["kult","In welcher Stadt leben die Simpsons?","Springfield","Shelbyville","Bikini Bottom","South Park"],
+["kult","Welcher Deutsche wurde siebenmal Formel-1-Weltmeister?","Michael Schumacher","Sebastian Vettel","Nico Rosberg","Ralf Schumacher"],
+["kult","Für welches Land spielt Lionel Messi?","Argentinien","Spanien","Brasilien","Uruguay"],
+["kult","Für welches Land spielt Cristiano Ronaldo?","Portugal","Spanien","Brasilien","Italien"],
+["kult","Wer gewann die Fußball-WM 2022?","Argentinien","Frankreich","Brasilien","Kroatien"],
+["kult","Wie lange dauert ein normales Fußballspiel ohne Nachspielzeit?","90 Minuten","80 Minuten","100 Minuten","120 Minuten"],
+["kult","Wie viele Spieler hat ein Volleyball-Team auf dem Feld?","6","5","7","8"],
+["kult","Welche ist die größte Raubkatze?","Tiger","Löwe","Jaguar","Leopard"],
+["kult","Was frisst ein Großer Panda hauptsächlich?","Bambus","Fisch","Insekten","Beeren"],
+["kult","Wie viele Saiten hat eine normale Gitarre?","6","4","5","8"],
+["kult","Was ist das meistgesprochene Muttersprache der Welt?","Chinesisch (Mandarin)","Englisch","Spanisch","Hindi"],
+["kult","Wie heißt der kleine blaue Kobold mit roter Mütze aus dem Fernsehen?","Schlumpf","Pumuckl","Gnom","Wichtel"]
+];
+// Kleine Korrekturen an Texten, die schief klingen würden
+Q.forEach(x=>{if(x[1].startsWith("Was ist das meistgesprochene"))x[1]="Welche Muttersprache sprechen die meisten Menschen?";if(x[1].startsWith("Wie heißt der kleine blaue")){x[1]="Wie heißt der rothaarige Kobold aus der bekannten Kinderserie aus München?";x[2]="Pumuckl";x[3]="Rumpelstilzchen";x[4]="Schlumpf";x[5]="Kobi"}});
+
+/* ---------- Question bank ---------- */
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rng=mulberry(20261213);
+const pick=(arr,n,r)=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
+const flagOf=c=>String.fromCodePoint(...[...c].map(ch=>127397+ch.charCodeAt(0)));
+const BANK=[];
+for(const [iso,name,,cont] of C){
+  const same=C.filter(x=>x[3]===cont&&x[0]!==iso).map(x=>x[1]);
+  let w=pick(same,3,rng);if(w.length<3)w=w.concat(pick(C.filter(x=>x[0]!==iso&&!w.includes(x[1])).map(x=>x[1]),3-w.length,rng));
+  BANK.push({c:"flag",q:"Welches Land hat diese Flagge?",f:flagOf(iso),a:[name,...w]});
+}
+for(const [iso,name,cap,cont] of C){
+  if(!cap||cap===name)continue;
+  const same=C.filter(x=>x[3]===cont&&x[0]!==iso&&x[2]).map(x=>x[2]);
+  BANK.push({c:"geo",q:"Was ist die Hauptstadt von "+name+"?",f:flagOf(iso),a:[cap,...pick(same,3,rng)]});
+}
+for(const [c,q,...a] of Q)BANK.push({c,q,a});
+
+/* ---------- Helpers ---------- */
+const $=id=>document.getElementById(id);
+const h=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const LIMIT=15000,REVEAL=4200,LETTERS="ABCD";
+const clean=s=>String(s||"").replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f]/g,"").trim().slice(0,16);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const shuffle=a=>pick(a,a.length,Math.random);
+
+/* ---------- Sound ---------- */
+let AC=null,soundOn=store.get("wb-sound")!=="0";
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){AC=null}return AC}
+document.addEventListener("pointerdown",()=>ac(),{once:true});
+function tone(f,t0,d,type="sine",vol=.18){const a=ac();if(!a||!soundOn)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime+t0);g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(vol,a.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
+const SFX={right(){tone(660,0,.12,"triangle");tone(880,.1,.12,"triangle");tone(1320,.2,.28,"triangle")},wrong(){tone(220,0,.18,"sawtooth",.12);tone(165,.16,.32,"sawtooth",.12)},timeout(){tone(440,0,.12,"square",.1);tone(330,.14,.12,"square",.1);tone(247,.28,.35,"square",.1)},tick(){tone(1200,0,.05,"square",.05)},click(){tone(520,0,.06,"triangle",.1)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3,"triangle"))}};
+$("snd").textContent=soundOn?"Ton an":"Ton aus";
+$("snd").onclick=()=>{soundOn=!soundOn;store.set("wb-sound",soundOn?"1":"0");$("snd").textContent=soundOn?"Ton an":"Ton aus";$("snd").setAttribute("aria-pressed",String(soundOn));if(soundOn)SFX.click()};
+
+/* ---------- State ---------- */
+const S={mode:null,code:"",cat:store.get("wb-cat")||"mix",n:+(store.get("wb-n")||10),round:0,qs:[],idx:-1,phase:"home",ans:[],opp:null,oppPeer:null,hostPeer:null,ch:null,myPeer:null,shownKey:"",qStart:0,raf:0,tmo:0,lastRev:"",used:new Set(),score:0};
+
+
+/* ---------- Home UI ---------- */
+$("name").value=store.get("wb-name")||"";
+const tiles=["DE","BR","JP","CA","IT","KE","SE","MX","KR","GB","AR","AU"];
+$("tiles").innerHTML=tiles.map(c=>`<div class="t flag">${flagOf(c)}</div>`).join("");
+function chipRow(el,items,cur,onPick){el.innerHTML="";for(const [v,l] of items){const b=h("button","chip",l);b.type="button";b.setAttribute("aria-pressed",String(v===cur));b.onclick=()=>{[...el.children].forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");onPick(v)};el.append(b)}}
+chipRow($("cats"),Object.entries(CATS),S.cat,v=>{S.cat=v;store.set("wb-cat",v)});
+chipRow($("counts"),[[10,"10"],[15,"15"],[20,"20"]],S.n,v=>{S.n=v;store.set("wb-n",String(v))});
+const m=(location.hash||"").match(/^#([A-Za-z]{4})$/);if(m)$("code").value=m[1].toUpperCase();
+$("code").addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4)});
+
+function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("on",s.id==="s-"+id);window.scrollTo(0,0)}
+function myName(){const n=clean($("name").value);if(n)store.set("wb-name",n);return n}
+function setConn(on,txt){$("cdot").classList.toggle("on",on);$("ctext").textContent=txt}
+
+/* ---------- Online (PeerJS / WebRTC) ---------- */
+let peer=null,conn=null,remote=null;
+const R=typeof Peer==="function";
+setConn(false,R?"Bereit":"Nur Übungsmodus");
+const PID=c=>"wissensblitz-v1-"+c.toLowerCase();
+function setupConn(c){
+  c.on("open",()=>{if(conn&&conn!==c&&conn.open){c.send({full:1});setTimeout(()=>c.close(),300);return}conn=c;setConn(true,"Verbunden");pub()});
+  c.on("data",d=>{if(d&&d.full){$("lobby-err").textContent="Dieser Raum ist schon voll.";return}if(c!==conn)return;if(d&&typeof d==="object"){remote=d;sync()}});
+  c.on("close",()=>{if(c===conn){conn=null;remote=null;setConn(!!peer&&!peer.disconnected,"Online");sync()}});
+  c.on("error",()=>{});
+}
+function openRoom(code){
+  return new Promise(res=>{
+    if(peer){try{peer.destroy()}catch(e){}}
+    conn=null;remote=null;
+    const host=S.mode==="host";
+    peer=host?new Peer(PID(code)):new Peer();
+    let done=false;const fin=ok=>{if(!done){done=true;res(ok)}};
+    peer.on("open",()=>{setConn(true,"Online");
+      if(!host)setupConn(peer.connect(PID(code),{reliable:true}));
+      fin(true)});
+    peer.on("connection",c=>{if(host)setupConn(c);else c.close()});
+    peer.on("disconnected",()=>{setConn(false,"Verbindung unterbrochen");try{peer.reconnect()}catch(e){}});
+    peer.on("error",e=>{
+      const t=e&&e.type;
+      if(t==="unavailable-id"){fin("taken");return}
+      if(t==="peer-unavailable"){$("lobby-err").textContent="Kein Raum mit diesem Code gefunden. Stimmt der Code, und ist dein Freund gerade auf der Seite?";return}
+      if(["network","server-error","socket-error","socket-closed"].includes(t)){setConn(false,"Keine Verbindung");if(S.phase==="lobby")$("lobby-err").textContent="Keine Verbindung zum Spiel-Server. Prüf dein Internet und versuch es nochmal."}
+      fin(false);
+    });
+    setTimeout(()=>fin(false),12000);
+  });
+}
+function sync(){onPeers(remote?[{presence:remote}]:[])}
+function pub(){
+  if(!conn||!conn.open||S.mode==="solo")return;
+  const base={v:1,code:S.code,name:S.me,round:S.round,ans:S.ans};
+  const p=S.mode==="host"?{...base,role:"h",cat:S.cat,n:S.n,qs:S.qs,idx:S.idx,phase:S.phase}:{...base,role:"g"};
+  try{conn.send(p)}catch(e){}
+}
+
+/* ---------- Create / Join / Solo ---------- */
+$("create").onclick=async()=>{
+  const n=myName();if(!n){$("create-err").textContent="Gib zuerst deinen Namen ein.";$("name").focus();return}
+  if(!R){$("create-err").textContent="Online-Spiel ist hier nicht verfügbar. Probier „Alleine üben“.";return}
+  $("create-err").textContent="";
+  const L="ABCDEFGHJKLMNPQRSTUVWXYZ";
+  $("create").disabled=true;$("create").textContent="Erstelle Raum …";
+  let ok=false;
+  for(let t=0;t<4&&ok!==true;t++){
+    S.code=Array.from({length:4},()=>L[Math.floor(Math.random()*L.length)]).join("");
+    Object.assign(S,{mode:"host",me:n,round:0,qs:[],idx:-1,phase:"lobby",ans:[],opp:null,oppPeer:null});
+    ok=await openRoom(S.code);
+  }
+  $("create").disabled=false;$("create").textContent="Raum erstellen";
+  if(ok!==true){$("create-err").textContent="Konnte keinen Raum erstellen. Prüf dein Internet und versuch es nochmal.";S.mode=null;return}
+  renderLobby();show("lobby");
+};
+$("join").onclick=async()=>{
+  const n=myName();if(!n){$("join-err").textContent="Gib zuerst deinen Namen ein.";$("name").focus();return}
+  const code=$("code").value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(code)){$("join-err").textContent="Der Code hat vier Buchstaben.";return}
+  if(!R){$("join-err").textContent="Online-Spiel ist hier nicht verfügbar.";return}
+  $("join-err").textContent="";
+  Object.assign(S,{mode:"guest",me:n,code,round:0,qs:[],idx:-1,phase:"lobby",ans:[],opp:null,hostPeer:null});
+  renderLobby();show("lobby");
+  const ok=await openRoom(code);
+  if(ok!==true&&!$("lobby-err").textContent)$("lobby-err").textContent="Keine Verbindung zum Spiel-Server. Prüf dein Internet und versuch es nochmal.";
+  setTimeout(()=>{if(S.mode==="guest"&&!S.opp&&S.phase==="lobby"&&!$("lobby-err").textContent)$("lobby-err").textContent="Noch kein Raum mit diesem Code gefunden. Stimmt der Code, und ist dein Freund auf der Seite?"},9000);
+};
+$("solo").onclick=()=>{
+  const n=myName()||"Du";
+  Object.assign(S,{mode:"solo",me:n,code:"",round:0,opp:null});
+  startRound();
+};
+$("home-btn").onclick=leave;
+function leave(){
+  clearTimeout(S.tmo);cancelAnimationFrame(S.raf);
+  if(peer){try{peer.destroy()}catch(e){}peer=null}conn=null;remote=null;setConn(false,R?"Bereit":"Nur Übungsmodus");
+  Object.assign(S,{mode:null,ch:null,phase:"home",opp:null,oppPeer:null,hostPeer:null,shownKey:"",lastRev:""});
+  $("lobby-err").textContent="";$("g-banner").innerHTML="";
+  show("home");
+}
+$("copy").onclick=()=>{
+  const link=/^https?:/.test(location.href)?location.href.split("#")[0]+"#"+S.code:"";
+  const t=link?`Lass uns Wissensblitz spielen! ${link} (Code: ${S.code})`:`Lass uns Wissensblitz spielen! Öffne die Quiz-Seite und tritt mit dem Code ${S.code} bei.`;
+  try{navigator.clipboard.writeText(t).then(()=>{$("copy").textContent="Kopiert!";setTimeout(()=>$("copy").textContent="Einladung kopieren",1600)},()=>{$("lobby-hint").textContent=t})}catch(e){$("lobby-hint").textContent=t}
+};
+
+/* ---------- Peers ---------- */
+function onPeers(list){
+  const others=list.map(p=>({peer:"remote",presence:p.presence})).filter(p=>p.presence&&p.presence.v===1&&p.presence.code===S.code);
+  if(S.mode==="host"){
+    let g=others.find(p=>p.peer===S.oppPeer&&p.presence.role==="g");
+    if(!g&&S.phase==="lobby"){g=others.find(p=>p.presence.role==="g");}
+    if(g){
+      const changed=S.oppPeer!==g.peer;S.oppPeer=g.peer;
+      const pr=g.presence;S.opp={name:clean(pr.name)||"Gast",ans:pr.round===S.round&&Array.isArray(pr.ans)?pr.ans:[]};
+      if(changed)pub();
+      $("g-banner").innerHTML="";
+    }else if(S.oppPeer&&S.phase!=="lobby"){
+      S.opp=S.opp?{...S.opp,gone:true}:null;banner("Dein Mitspieler hat das Spiel verlassen.");
+    }else{S.opp=null;S.oppPeer=null}
+    if(S.phase==="lobby")renderLobby();else{renderScores();hostCheck()}
+  }else if(S.mode==="guest"){
+    const hp=others.find(p=>p.presence.role==="h");
+    if(!hp){if(S.opp&&S.phase!=="lobby")banner("Die Verbindung zum Gastgeber ist weg.");return}
+    const pr=hp.presence;
+    $("lobby-err").textContent="";$("g-banner").innerHTML="";
+    S.hostPeer=hp.peer;
+    const round=+pr.round||0;
+    if(round!==S.round){S.round=round;S.ans=[];S.shownKey="";S.lastRev="";pub()}
+    S.opp={name:clean(pr.name)||"Gastgeber",ans:Array.isArray(pr.ans)?pr.ans:[]};
+    S.cat=CATS[pr.cat]?pr.cat:"mix";S.n=+pr.n||10;
+    S.qs=Array.isArray(pr.qs)?pr.qs.filter(x=>Array.isArray(x)&&BANK[x[0]]&&/^[0-3]{4}$/.test(String(x[1]))):[];
+    S.idx=+pr.idx;S.phase=["lobby","q","rev","end"].includes(pr.phase)?pr.phase:"lobby";
+    applyPhase();
+  }
+}
+
+/* ---------- Lobby ---------- */
+function slot(name,sub,color,empty){
+  const d=h("div","pslot"+(empty?" empty":""));
+  const av=h("div","av",empty?"?":(name[0]||"?").toUpperCase());av.style.background=empty?"transparent":color;if(empty)av.style.boxShadow="inset 0 0 0 2px var(--line)";
+  const t=h("div");t.append(h("div","nm"+(empty?" pulse":""),name),h("small",null,sub));d.append(av,t);return d;
+}
+function renderLobby(){
+  $("bigcode").innerHTML="";for(const ch of S.code)$("bigcode").append(h("span",null,ch));
+  const host=S.mode==="host";
+  $("lobby-title").textContent=host?"Dein Raum ist bereit":(S.opp?"Du bist drin!":"Suche Raum …");
+  $("lobby-hint").textContent=host?"Klick auf „Einladung kopieren“ und schick sie deinem Freund. Der Link enthält den Code schon.":"Warte, bis "+(S.opp?S.opp.name:"der Gastgeber")+" das Spiel startet.";
+  $("copy").style.display=host?"":"none";
+  const pl=$("lobby-players");pl.innerHTML="";
+  pl.append(slot(S.me,"Du"+(host?" · Gastgeber":""),"var(--p1)"));
+  pl.append(S.opp?slot(S.opp.name,host?"Mitspieler":"Gastgeber","var(--p2)"):slot("Warte auf Mitspieler …","noch niemand da","",true));
+  const act=$("lobby-actions");act.innerHTML="";
+  if(host){
+    const b=h("button","btn","Spiel starten");b.disabled=!S.opp;b.onclick=startRound;act.append(b);
+    const p=h("p","note",`${CATS[S.cat]} · ${S.n} Fragen · 15 Sekunden pro Frage`);p.style.width="100%";act.append(p);
+  }
+  const back=h("button","btn ghost","Verlassen");back.onclick=leave;act.append(back);
+}
+
+/* ---------- Round setup (host / solo) ---------- */
+function chooseQuestions(){
+  const ids=BANK.map((q,i)=>i);
+  const byCat={};for(const i of ids){(byCat[BANK[i].c]=byCat[BANK[i].c]||[]).push(i)}
+  const fresh=a=>{const f=a.filter(i=>!S.used.has(i));return shuffle(f.length>=S.n?f:a)};
+  let out=[];
+  if(S.cat==="mix"){
+    const pools=Object.keys(CATS).filter(k=>k!=="mix").map(k=>fresh(byCat[k]||[]));
+    let k=0;while(out.length<S.n&&pools.some(p=>p.length)){const order=shuffle(pools);for(const p of order){if(p.length&&out.length<S.n)out.push(p.pop())}k++}
+    out=shuffle(out);
+  }else out=fresh(byCat[S.cat]||[]).slice(0,S.n);
+  out.forEach(i=>S.used.add(i));
+  return out.map(i=>[i,shuffle([0,1,2,3]).join("")]);
+}
+function startRound(){
+  S.round=(S.round||0)+1;S.qs=chooseQuestions();S.idx=0;S.phase="q";S.ans=[];S.shownKey="";S.lastRev="";
+  if(S.opp)S.opp={...S.opp,ans:[]};
+  pub();applyPhase();
+}
+
+/* ---------- Phase handling ---------- */
+function applyPhase(){
+  if(S.phase==="lobby"){renderLobby();if(!$("s-lobby").classList.contains("on"))show("lobby");return}
+  if(S.phase==="end"){renderEnd();return}
+  if(!S.qs[S.idx])return;
+  const key=S.round+":"+S.idx;
+  if(S.phase==="q"&&S.shownKey!==key){S.shownKey=key;showQuestion()}
+  if(S.phase==="rev"&&S.lastRev!==key){if(S.shownKey!==key){S.shownKey=key;showQuestion()}S.lastRev=key;reveal()}
+  renderScores();
+}
+function hostCheck(){
+  if(S.mode==="guest"||S.phase!=="q")return;
+  const i=S.idx;const mine=S.ans[i]!=null;const theirs=!S.opp||S.opp.gone||S.opp.ans[i]!=null;
+  if(mine&&theirs)toReveal();
+}
+function toReveal(){
+  if(S.phase!=="q")return;
+  if(S.ans[S.idx]==null)S.ans[S.idx]=[-1,0];
+  S.phase="rev";pub();applyPhase();
+  clearTimeout(S.tmo);
+  S.tmo=setTimeout(()=>{
+    if(S.idx+1<S.qs.length){S.idx++;S.phase="q"}else S.phase="end";
+    pub();applyPhase();
+  },REVEAL);
+}
+
+/* ---------- Question screen ---------- */
+function showQuestion(){
+  show("game");
+  const [qi,perm]=S.qs[S.idx];const q=BANK[qi];
+  $("qn").textContent=(S.idx+1)+" / "+S.qs.length;
+  $("qcat").textContent=S.mode==="solo"?"Übungsrunde":"Raum "+S.code;
+  $("q-cat").textContent=CATS[q.c];
+  $("q-flag").textContent=q.f&&q.c==="flag"?q.f:"";$("q-flag").style.display=q.f&&q.c==="flag"?"":"none";
+  $("q-text").textContent=q.q;
+  const box=$("answers");box.className="answers";box.innerHTML="";
+  [...String(perm)].map(Number).forEach((oi,k)=>{
+    const b=h("button","ans");b.type="button";b.dataset.oi=oi;
+    b.append(h("span","k",LETTERS[k]),h("span",null,q.a[oi]),h("span","tags"));
+    b.onclick=()=>answer(oi,b);box.append(b);
+  });
+  $("status").textContent="";
+  S.qStart=performance.now();
+  if(S.ans[S.idx]!=null)lockAnswers(S.ans[S.idx][0]);
+  cancelAnimationFrame(S.raf);
+  const bar=$("bar");
+  const tick=()=>{
+    const left=Math.max(0,1-(performance.now()-S.qStart)/LIMIT);
+    bar.style.transform=`scaleX(${left})`;bar.classList.toggle("low",left<.3);
+    const sec=Math.ceil(left*LIMIT/1000);$("qcat").textContent=(S.mode==="solo"?"Übungsrunde":"Raum "+S.code)+" · "+sec+" s";
+    if(S.ans[S.idx]==null&&sec<=5&&sec!==S.lastTick&&left>0){S.lastTick=sec;SFX.tick()}
+    if(S.phase!=="q")return;
+    if(left<=0){if(S.ans[S.idx]==null)answer(-1,null);if(S.mode!=="guest")toReveal();return}
+    S.raf=requestAnimationFrame(tick);
+  };
+  S.raf=requestAnimationFrame(tick);
+  if(S.mode!=="guest"){clearTimeout(S.tmo);const i=S.idx,r=S.round;S.tmo=setTimeout(()=>{if(S.idx===i&&S.round===r)toReveal()},LIMIT+1500)}
+  renderScores();
+}
+function lockAnswers(oi){for(const b of $("answers").children){b.disabled=true;if(+b.dataset.oi===oi)b.classList.add("picked")}}
+function answer(oi,btn){
+  if(S.phase!=="q"||S.ans[S.idx]!=null)return;
+  const ms=Math.round(performance.now()-S.qStart);
+  const pts=oi===0?Math.round(1000-500*Math.min(ms,LIMIT)/LIMIT):0;
+  S.ans[S.idx]=[oi,pts,ms];
+  lockAnswers(oi);if(oi>=0)SFX.click();
+  $("status").textContent=oi<0?"Zeit abgelaufen!":(S.mode==="solo"?"":(S.opp&&S.opp.ans[S.idx]!=null?"":"Warte auf "+(S.opp?S.opp.name:"Mitspieler")+" …"));
+  pub();renderScores();hostCheck();
+}
+function reveal(){
+  cancelAnimationFrame(S.raf);
+  const box=$("answers");box.classList.add("rev");
+  const mine=S.ans[S.idx]||[-1,0],theirs=S.opp?(S.opp.ans[S.idx]||[-1,0]):null;
+  for(const b of box.children){
+    b.disabled=true;const oi=+b.dataset.oi;
+    if(oi===0)b.classList.add("right");else if(oi===mine[0]||(theirs&&oi===theirs[0]))b.classList.add("wrong");
+    const tags=b.querySelector(".tags");tags.innerHTML="";
+    if(oi===mine[0])tags.append(h("span","tag me","Du"));
+    if(theirs&&oi===theirs[0])tags.append(h("span","tag",S.opp.name));
+  }
+  const ok=mine[0]===0;
+  (ok?SFX.right:mine[0]<0?SFX.timeout:SFX.wrong)();
+  $("status").textContent=ok?`Richtig! +${mine[1]} Punkte in ${(mine[2]/1000).toFixed(1).replace(".",",")} s`:(mine[0]<0?"Keine Antwort. Richtig wäre: ":"Leider falsch. Richtig: ")+(ok?"":BANK[S.qs[S.idx][0]].a[0]);
+  gain("gain-me",mine[1]);if(theirs)gain("gain-op",theirs[1]);
+  renderScores();
+}
+function gain(id,p){const g=$(id);g.textContent=p>0?"+"+p:"+0";g.style.color=p>0?"var(--mint)":"#ffb4ab";g.classList.remove("go");void g.offsetWidth;g.classList.add("go")}
+const total=a=>(a||[]).reduce((s,x)=>s+(Array.isArray(x)?(+x[1]||0):0),0);
+function renderScores(){
+  const showOpp=!!S.opp;
+  $("ps-op").style.visibility=showOpp?"visible":"hidden";
+  $("nm-me").textContent=S.me;$("av-me").textContent=(S.me[0]||"?").toUpperCase();
+  const rev=S.phase!=="q";
+  const myT=total(S.ans.slice(0,rev?S.idx+1:S.idx));
+  $("sc-me").textContent=myT;
+  $("st-me").textContent=S.phase==="q"?(S.ans[S.idx]!=null?"hat geantwortet":"überlegt …"):"";
+  if(showOpp){
+    $("nm-op").textContent=S.opp.name;$("av-op").textContent=(S.opp.name[0]||"?").toUpperCase();
+    $("sc-op").textContent=total(S.opp.ans.slice(0,rev?S.idx+1:S.idx));
+    $("st-op").textContent=S.opp.gone?"weg":S.phase==="q"?(S.opp.ans[S.idx]!=null?"hat geantwortet":"überlegt …"):"";
+    if(S.phase==="q"&&S.ans[S.idx]!=null&&S.ans[S.idx][0]>=0)$("status").textContent=S.opp.ans[S.idx]!=null?"":"Warte auf "+S.opp.name+" …";
+  }
+}
+function banner(t){$("g-banner").innerHTML="";$("g-banner").append(h("div","banner",t));if(S.phase==="lobby")$("lobby-err").textContent=t}
+
+/* ---------- End ---------- */
+function renderEnd(){
+  cancelAnimationFrame(S.raf);clearTimeout(S.tmo);
+  show("end");
+  const my=total(S.ans),op=S.opp?total(S.opp.ans):null;
+  const right=S.ans.filter(x=>x&&x[0]===0).length;
+  if(op==null||my>=op)SFX.win();else SFX.wrong();
+  if(op==null){$("end-title").textContent=my+" Punkte";$("end-sub").textContent=`${right} von ${S.qs.length} richtig. Hol dir einen Freund dazu und spiel online gegeneinander!`}
+  else if(my===op){$("end-title").textContent="Unentschieden!";$("end-sub").textContent="Ihr seid exakt gleich gut. Revanche?"}
+  else{$("end-title").textContent=my>op?"Du gewinnst!":S.opp.name+" gewinnt!";$("end-sub").textContent=`${Math.abs(my-op)} Punkte Unterschied`}
+  const pod=$("podium");pod.innerHTML="";pod.style.gridTemplateColumns=op==null?"minmax(0,320px)":"";pod.style.justifyContent="center";
+  const card=(n,s,r,win)=>{const d=h("div","pod"+(win?" win":""));d.append(h("div","nm",n),h("div","sc",String(s)),h("small",null,r+" von "+S.qs.length+" richtig"));return d};
+  pod.append(card(S.me+" (Du)",my,right,op==null||my>=op));
+  if(op!=null)pod.append(card(S.opp.name,op,S.opp.ans.filter(x=>x&&x[0]===0).length,op>=my));
+  const rc=$("recap");rc.innerHTML="";
+  const hd=h("div","rq h");hd.append(h("span",null,"Frage"),h("span","p","Du"),h("span","p",op!=null?S.opp.name:""));rc.append(hd);
+  S.qs.forEach(([qi],i)=>{
+    const r=h("div","rq");const q=BANK[qi];
+    r.append(h("span","qt",(q.c==="flag"?"Flagge: ":"")+(q.c==="flag"?q.a[0]:q.q)));
+    const a=S.ans[i]||[-1,0],b=S.opp?(S.opp.ans[i]||[-1,0]):null;
+    r.append(h("span","p"+(a[1]?"":" z"),a[1]?"+"+a[1]:"0"),h("span","p"+(b&&!b[1]?" z":""),b?(b[1]?"+"+b[1]:"0"):""));
+    rc.append(r);
+  });
+  const act=$("end-actions");act.innerHTML="";
+  if(S.mode!=="guest"){const b=h("button","btn","Revanche – neue Fragen");b.onclick=startRound;b.disabled=S.mode==="host"&&(!S.opp||S.opp.gone);act.append(b)}
+  else act.append(h("p","note","Warte, ob "+(S.opp?S.opp.name:"der Gastgeber")+" eine Revanche startet …"));
+  const x=h("button","btn ghost","Hauptmenü");x.onclick=leave;act.append(x);
+}
+}
+</script>
+</body>
+</html>
